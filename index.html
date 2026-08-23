@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -18,1116 +19,638 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--dark); min-height: 100vh; }
 
-        .login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--white); }
-        .login-box { background: var(--white); padding: 50px 40px; border-radius: var(--radius); box-shadow: var(--shadow-md); text-align: center; max-width: 400px; width: 90%; border: 1px solid var(--border); }
-        .login-box h1 { font-family: 'Playfair Display', serif; letter-spacing: 8px; margin-bottom: 10px; font-weight: 400; }
-        .login-box p { font-size: 0.8rem; color: var(--muted); margin-bottom: 30px; }
-        .login-box input { width: 100%; padding: 14px 18px; margin-bottom: 15px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'Montserrat', sans-serif; font-size: 0.9rem; outline: none; }
-        .login-box input:focus { border-color: var(--pink-500); }
-        .login-box button { width: 100%; padding: 14px; background: var(--dark); color: white; border: none; border-radius: var(--radius-pill); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; letter-spacing: 2px; cursor: pointer; transition: 0.3s; }
-        .login-box button:hover { background: var(--pink-deep); }
-        .login-error { color: #e11d48; font-size: 0.8rem; margin-top: 10px; display: none; }
+    .login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--white); }
+    .login-box { background: var(--white); padding: 50px 40px; border-radius: var(--radius); box-shadow: var(--shadow-md); text-align: center; max-width: 400px; width: 90%; border: 1px solid var(--border); }
+    .login-box h1 { font-family: 'Playfair Display', serif; letter-spacing: 8px; margin-bottom: 10px; font-weight: 400; }
+    .login-box p { font-size: 0.8rem; color: var(--muted); margin-bottom: 30px; }
+    .login-box input { width: 100%; padding: 14px 18px; margin-bottom: 15px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'Montserrat', sans-serif; font-size: 0.9rem; outline: none; }
+    .login-box input:focus { border-color: var(--pink-500); }
+    .login-box button { width: 100%; padding: 14px; background: var(--dark); color: white; border: none; border-radius: var(--radius-pill); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; letter-spacing: 2px; cursor: pointer; transition: 0.3s; }
+    .login-box button:hover { background: var(--pink-deep); }
+    .login-error { color: #e11d48; font-size: 0.8rem; margin-top: 10px; display: none; }
 
-        .dashboard { display: none; padding: 30px 30px 30px 30px; max-width: 1200px; margin: 0 auto; }
-        .dashboard.active { display: block; }
-        .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid var(--border); }
-        .dash-header h1 { font-family: 'Playfair Display', serif; letter-spacing: 5px; font-weight: 400; }
-        .btn-logout { background: none; border: 1px solid var(--pink-500); color: var(--pink-600); padding: 8px 20px; border-radius: var(--radius-pill); font-size: 0.75rem; letter-spacing: 1px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: 0.3s; }
-        .btn-logout:hover { background: var(--pink-500); color: white; }
+    .dashboard { display: none; padding: 30px 30px 30px 30px; max-width: 1200px; margin: 0 auto; }
+    .dashboard.active { display: block; }
+    .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid var(--border); }
+    .dash-header h1 { font-family: 'Playfair Display', serif; letter-spacing: 5px; font-weight: 400; }
+    .btn-logout { background: none; border: 1px solid var(--pink-500); color: var(--pink-600); padding: 8px 20px; border-radius: var(--radius-pill); font-size: 0.75rem; letter-spacing: 1px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: 0.3s; }
+    .btn-logout:hover { background: var(--pink-500); color: white; }
 
-        /* ============ DASHBOARD STATS ============ */
-        .dashboard-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 16px;
-            margin-bottom: 32px;
-        }
-        .stat-card {
-            background: var(--white);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 22px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            box-shadow: var(--shadow-md);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 4px;
-            background: var(--pink-500);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-        .stat-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 40px rgba(190,24,93,0.12);
-        }
-        .stat-card:hover::before { opacity: 1; }
-        .stat-icon {
-            width: 48px; height: 48px;
-            border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.4rem;
-            margin-bottom: 12px;
-            flex-shrink: 0;
-        }
-        .stat-icon.products { background: var(--pink-50); }
-        .stat-icon.outofstock { background: #f3f4f6; }
-        .stat-icon.offer { background: #fff1f2; }
-        .stat-icon.discount { background: #fef2f2; }
-        .stat-icon.reviews { background: #fffbeb; }
-        .stat-icon.stars { background: #fefce8; }
-        .stat-number {
-            font-family: 'Playfair Display', serif;
-            font-size: 2rem;
-            font-weight: 600;
-            line-height: 1;
-            margin-bottom: 6px;
-            color: var(--dark);
-        }
-        .stat-label {
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            color: var(--muted);
-        }
-        .stat-card.stat-accent .stat-number { color: var(--pink-deep); }
-        .stat-card.stat-warn .stat-number { color: #dc2626; }
-        .stat-card.stat-gold .stat-number { color: #d97706; }
+    /* ============ DASHBOARD STATS ============ */
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+    }
+    .stat-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 22px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        box-shadow: var(--shadow-md);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        background: var(--pink-500);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(190,24,93,0.12);
+    }
+    .stat-card:hover::before { opacity: 1; }
+    .stat-icon {
+        width: 48px; height: 48px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.4rem;
+        margin-bottom: 12px;
+        flex-shrink: 0;
+    }
+    .stat-icon.products { background: var(--pink-50); }
+    .stat-icon.outofstock { background: #f3f4f6; }
+    .stat-icon.offer { background: #fff1f2; }
+    .stat-icon.discount { background: #fef2f2; }
+    .stat-icon.reviews { background: #fffbeb; }
+    .stat-icon.stars { background: #fefce8; }
+    .stat-number {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        font-weight: 600;
+        line-height: 1;
+        margin-bottom: 6px;
+        color: var(--dark);
+    }
+    .stat-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: var(--muted);
+    }
+    .stat-card.stat-accent .stat-number { color: var(--pink-deep); }
+    .stat-card.stat-warn .stat-number { color: #dc2626; }
+    .stat-card.stat-gold .stat-number { color: #d97706; }
 
-        @keyframes statFadeIn {
-            from { opacity: 0; transform: translateY(16px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        .stat-card { animation: statFadeIn 0.5s ease forwards; opacity: 0; }
-        .stat-card:nth-child(1) { animation-delay: 0.05s; }
-        .stat-card:nth-child(2) { animation-delay: 0.10s; }
-        .stat-card:nth-child(3) { animation-delay: 0.15s; }
-        .stat-card:nth-child(4) { animation-delay: 0.20s; }
-        .stat-card:nth-child(5) { animation-delay: 0.25s; }
-        .stat-card:nth-child(6) { animation-delay: 0.30s; }
+    @keyframes statFadeIn {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .stat-card { animation: statFadeIn 0.5s ease forwards; opacity: 0; }
+    .stat-card:nth-child(1) { animation-delay: 0.05s; }
+    .stat-card:nth-child(2) { animation-delay: 0.10s; }
+    .stat-card:nth-child(3) { animation-delay: 0.15s; }
+    .stat-card:nth-child(4) { animation-delay: 0.20s; }
+    .stat-card:nth-child(5) { animation-delay: 0.25s; }
+    .stat-card:nth-child(6) { animation-delay: 0.30s; }
 
-        /* ============ FIN DASHBOARD STATS ============ */
+    /* ============ FIN DASHBOARD STATS ============ */
 
-        .admin-nav { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
-        .admin-nav button { padding: 10px 25px; border: none; border-radius: var(--radius-pill); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: 0.3s; background: var(--white); color: var(--dark-soft); border: 1px solid var(--border); }
-        .admin-nav button.active { background: var(--dark); color: white; border-color: var(--dark); }
-        .admin-nav button:hover { background: var(--pink-50); }
+    .admin-nav { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+    .admin-nav button { padding: 10px 25px; border: none; border-radius: var(--radius-pill); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: 0.3s; background: var(--white); color: var(--dark-soft); border: 1px solid var(--border); }
+    .admin-nav button.active { background: var(--dark); color: white; border-color: var(--dark); }
+    .admin-nav button:hover { background: var(--pink-50); }
 
-        .form-section { background: var(--white); padding: 30px; border-radius: var(--radius); box-shadow: var(--shadow-md); margin-bottom: 40px; border: 1px solid var(--border); }
-        .form-section h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; letter-spacing: 2px; margin-bottom: 20px; font-weight: 400; }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
-        .form-grid input, .form-grid select { width: 100%; padding: 12px 15px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'Montserrat', sans-serif; font-size: 0.85rem; outline: none; }
-        .form-grid input:focus, .form-grid select:focus { border-color: var(--pink-500); }
-        .imagen-help { font-size: 0.72rem; color: var(--muted); margin-top: -10px; margin-bottom: 15px; }
-        .imagen-help a { color: var(--pink-600); text-decoration: underline; }
-        .btn-add { padding: 14px 30px; background: var(--pink-600); color: white; border: none; border-radius: var(--radius-pill); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; letter-spacing: 2px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px; }
-        .btn-add:hover { background: var(--pink-deep); transform: translateY(-2px); }
+    .form-section { background: var(--white); padding: 30px; border-radius: var(--radius); box-shadow: var(--shadow-md); margin-bottom: 40px; border: 1px solid var(--border); }
+    .form-section h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; letter-spacing: 2px; margin-bottom: 20px; font-weight: 400; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .form-grid input, .form-grid select { width: 100%; padding: 12px 15px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'Montserrat', sans-serif; font-size: 0.85rem; outline: none; }
+    .form-grid input:focus, .form-grid select:focus { border-color: var(--pink-500); }
+    .imagen-help { font-size: 0.72rem; color: var(--muted); margin-top: -10px; margin-bottom: 15px; }
+    .imagen-help a { color: var(--pink-600); text-decoration: underline; }
+    .btn-add { padding: 14px 30px; background: var(--pink-600); color: white; border: none; border-radius: var(--radius-pill); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; letter-spacing: 2px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 8px; }
+    .btn-add:hover { background: var(--pink-deep); transform: translateY(-2px); }
 
-        .product-list-section h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; letter-spacing: 2px; margin-bottom: 20px; font-weight: 400; }
-        .product-card-admin { background: var(--white); border-radius: var(--radius); padding: 20px; margin-bottom: 15px; display: flex; align-items: center; gap: 20px; border: 1px solid var(--border); transition: 0.3s; }
-        .product-card-admin:hover { box-shadow: var(--shadow-md); transform: translateX(5px); }
-        .admin-img { width: 80px; height: 80px; border-radius: var(--radius-sm); object-fit: cover; background: var(--pink-50); }
-        .admin-info { flex: 1; }
-        .admin-info h3 { font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; }
-        .admin-info p { font-size: 0.8rem; color: var(--muted); }
-        .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .btn-action { padding: 8px 14px; border: none; border-radius: var(--radius-pill); font-size: 0.7rem; font-family: 'Montserrat', sans-serif; font-weight: 600; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 0.5px; }
-        .btn-edit { background: var(--pink-50); color: var(--pink-deep); }
-        .btn-toggle { background: #e0f2fe; color: #0369a1; }
-        .btn-offer { background: #fff1f2; color: #e11d48; }
-        .btn-rebaja { background: #fef2f2; color: #dc2626; }
-        .btn-nuevo { background: #d1fae5; color: #065f46; }
-        .btn-delete { background: #fee2e2; color: #b91c1c; }
-        .btn-delete-review { background: #fee2e2; color: #b91c1c; }
-        .btn-action:hover { transform: scale(1.05); }
-        .status-badge { font-size: 0.65rem; padding: 4px 10px; border-radius: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: inline-block; margin-top: 5px; }
-        .status-agotado { background: #f3f4f6; color: #6b7280; }
-        .status-oferta { background: #ffe4e6; color: #e11d48; }
-        .status-rebaja { background: #fef2f2; color: #dc2626; }
-        .status-nuevo { background: #d1fae5; color: #065f46; }
+    .product-list-section h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; letter-spacing: 2px; margin-bottom: 20px; font-weight: 400; }
+    .product-card-admin { background: var(--white); border-radius: var(--radius); padding: 20px; margin-bottom: 15px; display: flex; align-items: center; gap: 20px; border: 1px solid var(--border); transition: 0.3s; }
+    .product-card-admin:hover { box-shadow: var(--shadow-md); transform: translateX(5px); }
+    .admin-img { width: 80px; height: 80px; border-radius: var(--radius-sm); object-fit: cover; background: var(--pink-50); }
+    .admin-info { flex: 1; }
+    .admin-info h3 { font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; }
+    .admin-info p { font-size: 0.8rem; color: var(--muted); }
+    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-action { padding: 8px 14px; border: none; border-radius: var(--radius-pill); font-size: 0.7rem; font-family: 'Montserrat', sans-serif; font-weight: 600; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 0.5px; }
+    .btn-edit { background: var(--pink-50); color: var(--pink-deep); }
+    .btn-toggle { background: #e0f2fe; color: #0369a1; }
+    .btn-offer { background: #fff1f2; color: #e11d48; }
+    .btn-rebaja { background: #fef2f2; color: #dc2626; }
+    .btn-nuevo { background: #d1fae5; color: #065f46; }
+    .btn-delete { background: #fee2e2; color: #b91c1c; }
+    .btn-delete-review { background: #fee2e2; color: #b91c1c; }
+    .btn-action:hover { transform: scale(1.05); }
+    .status-badge { font-size: 0.65rem; padding: 4px 10px; border-radius: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: inline-block; margin-top: 5px; }
+    .status-agotado { background: #f3f4f6; color: #6b7280; }
+    .status-oferta { background: #ffe4e6; color: #e11d48; }
+    .status-rebaja { background: #fef2f2; color: #dc2626; }
+    .status-nuevo { background: #d1fae5; color: #065f46; }
 
-        .review-list-section h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; letter-spacing: 2px; margin-bottom: 20px; font-weight: 400; }
-        .review-card { background: var(--white); border-radius: var(--radius); padding: 20px; margin-bottom: 15px; display: flex; align-items: center; gap: 20px; border: 1px solid var(--border); transition: 0.3s; }
-        .review-card:hover { box-shadow: var(--shadow-md); }
-        .review-info { flex: 1; }
-        .review-info h3 { font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; }
-        .review-stars { color: #f59e0b; font-size: 0.9rem; margin-bottom: 5px; }
-        .review-text { font-size: 0.85rem; color: var(--dark-mid); margin-bottom: 5px; font-style: italic; }
-        .review-date { font-size: 0.7rem; color: var(--muted); }
+    .review-list-section h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; letter-spacing: 2px; margin-bottom: 20px; font-weight: 400; }
+    .review-card { background: var(--white); border-radius: var(--radius); padding: 20px; margin-bottom: 15px; display: flex; align-items: center; gap: 20px; border: 1px solid var(--border); transition: 0.3s; }
+    .review-card:hover { box-shadow: var(--shadow-md); }
+    .review-info { flex: 1; }
+    .review-info h3 { font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; }
+    .review-stars { color: #f59e0b; font-size: 0.9rem; margin-bottom: 5px; }
+    .review-text { font-size: 0.85rem; color: var(--dark-mid); margin-bottom: 5px; font-style: italic; }
+    .review-date { font-size: 0.7rem; color: var(--muted); }
 
-        .modal-edit { display: none; position: fixed; inset: 0; background: rgba(61,34,51,0.5); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center; }
-        .modal-edit.active { display: flex; }
-        .modal-content { background: var(--white); padding: 30px; border-radius: var(--radius); width: 90%; max-width: 450px; }
-        .modal-content h3 { font-family: 'Playfair Display', serif; margin-bottom: 20px; letter-spacing: 2px; }
-        .modal-content input, .modal-content select { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'Montserrat', sans-serif; outline: none; }
-        .modal-buttons { display: flex; gap: 10px; justify-content: flex-end; }
-        .btn-cancel { padding: 10px 20px; background: var(--pink-50); color: var(--dark-soft); border: none; border-radius: var(--radius-pill); cursor: pointer; font-family: 'Montserrat', sans-serif; }
-        .btn-save { padding: 10px 20px; background: var(--dark); color: white; border: none; border-radius: var(--radius-pill); cursor: pointer; font-family: 'Montserrat', sans-serif; }
+    .modal-edit { display: none; position: fixed; inset: 0; background: rgba(61,34,51,0.5); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-edit.active { display: flex; }
+    .modal-content { background: var(--white); padding: 30px; border-radius: var(--radius); width: 90%; max-width: 450px; }
+    .modal-content h3 { font-family: 'Playfair Display', serif; margin-bottom: 20px; letter-spacing: 2px; }
+    .modal-content input, .modal-content select { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: 'Montserrat', sans-serif; outline: none; }
+    .modal-buttons { display: flex; gap: 10px; justify-content: flex-end; }
+    .btn-cancel { padding: 10px 20px; background: var(--pink-50); color: var(--dark-soft); border: none; border-radius: var(--radius-pill); cursor: pointer; font-family: 'Montserrat', sans-serif; }
+    .btn-save { padding: 10px 20px; background: var(--dark); color: white; border: none; border-radius: var(--radius-pill); cursor: pointer; font-family: 'Montserrat', sans-serif; }
 
-        @media (max-width: 600px) {
-            .product-card-admin, .review-card { flex-direction: column; text-align: center; }
-            .admin-actions { justify-content: center; }
-            .dash-header { flex-direction: column; gap: 15px; text-align: center; }
-            .dashboard-stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-            .stat-card { padding: 16px 12px; }
-            .stat-number { font-size: 1.5rem; }
-            .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; }
-        }
+    @media (max-width: 600px) {
+        .product-card-admin, .review-card { flex-direction: column; text-align: center; }
+        .admin-actions { justify-content: center; }
+        .dash-header { flex-direction: column; gap: 15px; text-align: center; }
+        .dashboard-stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .stat-card { padding: 16px 12px; }
+        .stat-number { font-size: 1.5rem; }
+        .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; }
+    }
+</style>
 
-        /* ============ MEJORAS DE UX / RESPONSIVE ============ */
-        html { scroll-behavior: smooth; }
-        body { overflow-x: hidden; }
-        button, input, select { -webkit-tap-highlight-color: transparent; }
-        button:focus-visible, input:focus-visible, select:focus-visible {
-            outline: 3px solid rgba(236,72,153,.22);
-            outline-offset: 2px;
-        }
-
-        .dashboard {
-            width: 100%;
-            padding: clamp(16px, 3vw, 30px);
-        }
-
-        .dash-header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: rgba(248,242,245,.92);
-            backdrop-filter: blur(14px);
-            padding-top: 14px;
-        }
-
-        .dash-header h1 {
-            font-size: clamp(1.45rem, 4vw, 2rem);
-        }
-
-        .admin-nav {
-            position: sticky;
-            top: 78px;
-            z-index: 90;
-            padding: 8px;
-            border-radius: var(--radius-pill);
-            background: rgba(255,255,255,.82);
-            backdrop-filter: blur(14px);
-            box-shadow: 0 5px 20px rgba(61,34,51,.05);
-            border: 1px solid var(--border);
-        }
-
-        .admin-nav button { flex: 0 0 auto; }
-
-        #seccion-productos, #seccion-resenas { scroll-margin-top: 120px; }
-
-        .product-toolbar {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 18px;
-            flex-wrap: wrap;
-        }
-
-        .search-box {
-            flex: 1 1 280px;
-            min-width: 0;
-            position: relative;
-        }
-
-        .search-box input {
-            width: 100%;
-            padding: 13px 16px 13px 42px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-pill);
-            background: var(--white);
-            font-family: 'Montserrat', sans-serif;
-            outline: none;
-            transition: .25s;
-        }
-
-        .search-box input:focus {
-            border-color: var(--pink-500);
-            box-shadow: 0 0 0 4px rgba(236,72,153,.08);
-        }
-
-        .search-icon {
-            position: absolute;
-            left: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            opacity: .55;
-            pointer-events: none;
-        }
-
-        .results-count {
-            color: var(--muted);
-            font-size: .72rem;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .product-card-admin {
-            align-items: stretch;
-        }
-
-        .admin-img-wrap {
-            position: relative;
-            flex: 0 0 80px;
-            width: 80px;
-            height: 80px;
-        }
-
-        .admin-img-wrap .admin-img {
-            width: 100%;
-            height: 100%;
-        }
-
-        .admin-info {
-            min-width: 0;
-        }
-
-        .admin-info h3 {
-            overflow-wrap: anywhere;
-        }
-
-        .admin-info p {
-            overflow-wrap: anywhere;
-        }
-
-        .admin-actions {
-            align-items: center;
-            justify-content: flex-end;
-        }
-
-        .btn-action:disabled,
-        .btn-add:disabled,
-        .btn-save:disabled {
-            opacity: .55;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-
-        .empty-state {
-            color: var(--muted);
-            text-align: center;
-            padding: 48px 20px;
-            background: rgba(255,255,255,.7);
-            border: 1px dashed var(--border);
-            border-radius: var(--radius);
-        }
-
-        .loading-state {
-            color: var(--muted);
-            text-align: center;
-            padding: 35px 20px;
-        }
-
-        .spinner {
-            width: 28px;
-            height: 28px;
-            border: 3px solid var(--pink-100);
-            border-top-color: var(--pink-500);
-            border-radius: 50%;
-            animation: spin .8s linear infinite;
-            margin: 0 auto 12px;
-        }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .toast-container {
-            position: fixed;
-            right: 20px;
-            bottom: 20px;
-            z-index: 3000;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            width: min(360px, calc(100vw - 32px));
-        }
-
-        .toast {
-            background: var(--dark);
-            color: white;
-            padding: 13px 16px;
-            border-radius: 13px;
-            box-shadow: 0 12px 35px rgba(61,34,51,.22);
-            font-size: .78rem;
-            line-height: 1.4;
-            animation: toastIn .25s ease both;
-        }
-
-        .toast.success { border-left: 4px solid #22c55e; }
-        .toast.error { border-left: 4px solid #ef4444; }
-        .toast.info { border-left: 4px solid var(--pink-500); }
-
-        @keyframes toastIn {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .modal-content {
-            max-height: min(90vh, 720px);
-            overflow-y: auto;
-        }
-
-        .modal-edit.active { padding: 16px; }
-
-        @media (max-width: 760px) {
-            .dash-header { top: 0; }
-            .admin-nav { top: 70px; overflow-x: auto; justify-content: flex-start; }
-            .form-section { padding: 20px; }
-            .form-grid { grid-template-columns: 1fr; }
-            .product-card-admin, .review-card {
-                flex-direction: column;
-                text-align: left;
-                gap: 14px;
-            }
-            .admin-img-wrap {
-                width: 100%;
-                height: 180px;
-                flex-basis: auto;
-            }
-            .admin-img {
-                width: 100% !important;
-                height: 180px !important;
-            }
-            .admin-actions {
-                justify-content: flex-start;
-                width: 100%;
-            }
-            .btn-action {
-                flex: 1 1 auto;
-                min-height: 38px;
-            }
-        }
-
-        @media (max-width: 420px) {
-            .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .stat-card { min-width: 0; }
-            .stat-label { font-size: .62rem; letter-spacing: .7px; }
-            .login-box { padding: 36px 22px; }
-            #seccion-productos, #seccion-resenas { scroll-margin-top: 120px; }
-
-        .product-toolbar { align-items: stretch; }
-            .results-count { text-align: center; }
-            .toast-container { right: 16px; bottom: 16px; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: .01ms !important;
-                animation-iteration-count: 1 !important;
-                scroll-behavior: auto !important;
-                transition-duration: .01ms !important;
-            }
-        }
-
-    </style>
 </head>
 <body>
 
-    <div class="login-screen" id="loginScreen">
-        <div class="login-box">
-            <h1>TEMIRA</h1>
-            <p>Panel de Administración Privado</p>
-            <input type="email" id="emailInput" placeholder="Tu correo de admin">
-            <input type="password" id="passInput" placeholder="Tu contraseña">
-            <button onclick="loginAdmin()">Ingresar al Panel</button>
-            <p class="login-error" id="loginError">Correo o contraseña incorrectos.</p>
+<div class="login-screen" id="loginScreen">
+    <div class="login-box">
+        <h1>TEMIRA</h1>
+        <p>Panel de Administración Privado</p>
+        <input type="email" id="emailInput" placeholder="Tu correo de admin">
+        <input type="password" id="passInput" placeholder="Tu contraseña">
+        <button onclick="loginAdmin()">Ingresar al Panel</button>
+        <p class="login-error" id="loginError">Correo o contraseña incorrectos.</p>
+    </div>
+</div>
+
+<div class="dashboard" id="dashboard">
+    <div class="dash-header">
+        <h1>ADMIN TEMIRA</h1>
+        <button class="btn-logout" onclick="logoutAdmin()">Cerrar Sesión</button>
+    </div>
+
+    <!-- ============ TARJETAS DE ESTADÍSTICAS ============ -->
+    <div class="dashboard-stats" id="dashboardStats">
+        <div class="stat-card">
+            <div class="stat-icon products">📦</div>
+            <div class="stat-number" id="statTotal">0</div>
+            <div class="stat-label">Total Productos</div>
+        </div>
+        <div class="stat-card stat-warn">
+            <div class="stat-icon outofstock">🚫</div>
+            <div class="stat-number" id="statAgotados">0</div>
+            <div class="stat-label">Agotados</div>
+        </div>
+        <div class="stat-card stat-accent">
+            <div class="stat-icon offer">🏷️</div>
+            <div class="stat-number" id="statOferta">0</div>
+            <div class="stat-label">En Oferta</div>
+        </div>
+        <div class="stat-card stat-warn">
+            <div class="stat-icon discount">💰</div>
+            <div class="stat-number" id="statRebaja">0</div>
+            <div class="stat-label">Rebajados</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon reviews">💬</div>
+            <div class="stat-number" id="statResenas">0</div>
+            <div class="stat-label">Total Reseñas</div>
+        </div>
+        <div class="stat-card stat-gold">
+            <div class="stat-icon stars">⭐</div>
+            <div class="stat-number" id="statPromedio">0.0</div>
+            <div class="stat-label">Promedio Estrellas</div>
+        </div>
+    </div>
+    <!-- ============ FIN TARJETAS DE ESTADÍSTICAS ============ -->
+
+    <!-- Menú de navegación -->
+    <div class="admin-nav">
+        <button class="active" onclick="scrollToSection('productos')">📦 Productos</button>
+        <button onclick="scrollToSection('resenas')">⭐ Reseñas</button>
+    </div>
+
+    <!-- SECCIÓN PRODUCTOS -->
+    <div id="seccion-productos">
+        <div class="form-section">
+            <h2>Agregar Nuevo Producto</h2>
+            <div class="form-grid">
+                <input type="text" id="newId" placeholder="ID del producto (ej: p27)" required>
+                <input type="text" id="newNombre" placeholder="Nombre del producto" required>
+                <input type="text" id="newDesc" placeholder="Descripción breve">
+                <input type="text" id="newPrecio" placeholder="Ej: Q150.00 (o dejar vacío)">
+                <select id="newCategoria">
+                    <option value="aretes">Aretes</option>
+                    <option value="dijes">Dijes</option>
+                    <option value="cadenas">Cadenas</option>
+                    <option value="anillos">Anillos</option>
+                    <option value="pulceras">Pulseras</option>
+                    <option value="juegos">Juegos</option>
+                </select>
+                <input type="text" id="newOferta" placeholder="Texto oferta (Ej: 30% OFF)">
+                <input type="text" id="newRebaja" placeholder="Precio rebajado (Ej: Q99.00)">
+                <input type="text" id="newImagen" placeholder="Link público de la imagen" required>
+            </div>
+            <p class="imagen-help">
+                📸 Sube tu imagen a un servicio como <a href="https://imagekit.io/dashboard/media-library" target="_blank">imagekit.io</a> y pega el enlace directo.
+            </p>
+            <button class="btn-add" id="btnAddProduct" onclick="addProduct()">
+                + Agregar Producto
+            </button>
+        </div>
+
+        <div class="product-list-section">
+            <h2>Productos Actuales</h2>
+            <div id="adminProductList"></div>
         </div>
     </div>
 
-    <div class="dashboard" id="dashboard">
-        <div class="dash-header">
-            <h1>ADMIN TEMIRA</h1>
-            <button class="btn-logout" onclick="logoutAdmin()">Cerrar Sesión</button>
-        </div>
-
-        <!-- ============ TARJETAS DE ESTADÍSTICAS ============ -->
-        <div class="dashboard-stats" id="dashboardStats">
-            <div class="stat-card">
-                <div class="stat-icon products">📦</div>
-                <div class="stat-number" id="statTotal">0</div>
-                <div class="stat-label">Total Productos</div>
-            </div>
-            <div class="stat-card stat-warn">
-                <div class="stat-icon outofstock">🚫</div>
-                <div class="stat-number" id="statAgotados">0</div>
-                <div class="stat-label">Agotados</div>
-            </div>
-            <div class="stat-card stat-accent">
-                <div class="stat-icon offer">🏷️</div>
-                <div class="stat-number" id="statOferta">0</div>
-                <div class="stat-label">En Oferta</div>
-            </div>
-            <div class="stat-card stat-warn">
-                <div class="stat-icon discount">💰</div>
-                <div class="stat-number" id="statRebaja">0</div>
-                <div class="stat-label">Rebajados</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon reviews">💬</div>
-                <div class="stat-number" id="statResenas">0</div>
-                <div class="stat-label">Total Reseñas</div>
-            </div>
-            <div class="stat-card stat-gold">
-                <div class="stat-icon stars">⭐</div>
-                <div class="stat-number" id="statPromedio">0.0</div>
-                <div class="stat-label">Promedio Estrellas</div>
-            </div>
-        </div>
-        <!-- ============ FIN TARJETAS DE ESTADÍSTICAS ============ -->
-
-        <!-- Menú de navegación -->
-        <div class="admin-nav">
-            <button class="active" onclick="scrollToSection('productos')">📦 Productos</button>
-            <button onclick="scrollToSection('resenas')">⭐ Reseñas</button>
-        </div>
-
-        <!-- SECCIÓN PRODUCTOS -->
-        <div id="seccion-productos">
-            <div class="form-section">
-                <h2>Agregar Nuevo Producto</h2>
-                <div class="form-grid">
-                    <input type="text" id="newId" placeholder="ID del producto (ej: p27)" required>
-                    <input type="text" id="newNombre" placeholder="Nombre del producto" required>
-                    <input type="text" id="newDesc" placeholder="Descripción breve">
-                    <input type="text" id="newPrecio" placeholder="Ej: Q150.00 (o dejar vacío)">
-                    <select id="newCategoria">
-                        <option value="aretes">Aretes</option>
-                        <option value="dijes">Dijes</option>
-                        <option value="cadenas">Cadenas</option>
-                        <option value="anillos">Anillos</option>
-                        <option value="pulceras">Pulseras</option>
-                        <option value="juegos">Juegos</option>
-                    </select>
-                    <input type="text" id="newOferta" placeholder="Texto oferta (Ej: 30% OFF)">
-                    <input type="text" id="newRebaja" placeholder="Precio rebajado (Ej: Q99.00)">
-                    <input type="text" id="newImagen" placeholder="Link público de la imagen" required>
-                </div>
-                <p class="imagen-help">
-                    📸 Sube tu imagen a un servicio como <a href="https://imagekit.io/dashboard/media-library" target="_blank">imagekit.io</a> y pega el enlace directo.
-                </p>
-                <button class="btn-add" id="btnAddProduct" onclick="addProduct()">
-                    + Agregar Producto
-                </button>
-            </div>
-
-            <div class="product-list-section">
-                <div class="product-toolbar">
-                    <h2 style="margin-bottom:0;">Productos Actuales</h2>
-                    <div class="search-box">
-                        <span class="search-icon">🔎</span>
-                        <input type="search" id="productSearch" placeholder="Buscar producto, ID o categoría..." autocomplete="off">
-                    </div>
-                    <div class="results-count" id="productResultsCount">0 productos</div>
-                </div>
-                <div id="adminProductList">
-                    <div class="loading-state"><div class="spinner"></div>Cargando productos...</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- SECCIÓN RESEÑAS -->
-        <div id="seccion-resenas" style="margin-top: 50px;">
-            <div class="review-list-section">
-                <h2>Reseñas de Clientes</h2>
-                <div id="adminReviewList"></div>
-            </div>
+    <!-- SECCIÓN RESEÑAS -->
+    <div id="seccion-resenas" style="margin-top: 50px;">
+        <div class="review-list-section">
+            <h2>Reseñas de Clientes</h2>
+            <div id="adminReviewList"></div>
         </div>
     </div>
+</div>
 
-    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
-
-    <!-- MODAL EDITAR PRODUCTO -->
-    <div class="modal-edit" id="editModal">
-        <div class="modal-content">
-            <h3>Editar Producto</h3>
-            <input type="hidden" id="editId">
-            <input type="text" id="editNombre" placeholder="Nombre">
-            <input type="text" id="editDesc" placeholder="Descripción">
-            <input type="text" id="editPrecio" placeholder="Precio (Ej: Q150.00)">
-            <input type="text" id="editOferta" placeholder="Texto Oferta (vacío si no tiene)">
-            <input type="text" id="editRebaja" placeholder="Precio Rebajado (vacío si no tiene)">
-            <input type="text" id="editImagen" placeholder="Link de la imagen">
-            <select id="editCategoria">
-                <option value="aretes">Aretes</option>
-                <option value="dijes">Dijes</option>
-                <option value="cadenas">Cadenas</option>
-                <option value="anillos">Anillos</option>
-                <option value="pulceras">Pulseras</option>
-                <option value="juegos">Juegos</option>
-            </select>
-            <div class="modal-buttons">
-                <button class="btn-cancel" onclick="closeEditModal()">Cancelar</button>
-                <button class="btn-save" onclick="saveEdit()">Guardar Cambios</button>
-            </div>
+<!-- MODAL EDITAR PRODUCTO -->
+<div class="modal-edit" id="editModal">
+    <div class="modal-content">
+        <h3>Editar Producto</h3>
+        <input type="hidden" id="editId">
+        <input type="text" id="editNombre" placeholder="Nombre">
+        <input type="text" id="editDesc" placeholder="Descripción">
+        <input type="text" id="editPrecio" placeholder="Precio (Ej: Q150.00)">
+        <input type="text" id="editOferta" placeholder="Texto Oferta (vacío si no tiene)">
+        <input type="text" id="editRebaja" placeholder="Precio Rebajado (vacío si no tiene)">
+        <input type="text" id="editImagen" placeholder="Link de la imagen">
+        <select id="editCategoria">
+            <option value="aretes">Aretes</option>
+            <option value="dijes">Dijes</option>
+            <option value="cadenas">Cadenas</option>
+            <option value="anillos">Anillos</option>
+            <option value="pulceras">Pulseras</option>
+            <option value="juegos">Juegos</option>
+        </select>
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeEditModal()">Cancelar</button>
+            <button class="btn-save" onclick="saveEdit()">Guardar Cambios</button>
         </div>
     </div>
+</div>
 
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyD9tCLAH5bh_7u0UNEvX37ECpWm_NJo6Wk",
-            authDomain: "temirajoyeria.firebaseapp.com",
-            databaseURL: "https://temirajoyeria-default-rtdb.firebaseio.com",
-            projectId: "temirajoyeria",
-            messagingSenderId: "873760773069",
-            appId: "1:873760773069:web:a11710639eb16ec163ea84"
-        };
-        firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.database();
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyD9tCLAH5bh_7u0UNEvX37ECpWm_NJo6Wk",
+        authDomain: "temirajoyeria.firebaseapp.com",
+        databaseURL: "https://temirajoyeria-default-rtdb.firebaseio.com",
+        projectId: "temirajoyeria",
+        messagingSenderId: "873760773069",
+        appId: "1:873760773069:web:a11710639eb16ec163ea84"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
 
-        async function loginAdmin() {
-            const emailInput = document.getElementById('emailInput');
-            const passInput = document.getElementById('passInput');
-            const errorEl = document.getElementById('loginError');
-            const button = document.querySelector('.login-box button');
+    function loginAdmin() {
+        const email = document.getElementById('emailInput').value;
+        const pass = document.getElementById('passInput').value;
+        auth.signInWithEmailAndPassword(email, pass)
+            .then(() => { document.getElementById('loginError').style.display = 'none'; })
+            .catch((error) => { document.getElementById('loginError').style.display = 'block'; });
+    }
 
-            const email = emailInput.value.trim();
-            const pass = passInput.value;
-
-            errorEl.style.display = 'none';
-
-            if (!email || !pass) {
-                errorEl.textContent = 'Completa el correo y la contraseña.';
-                errorEl.style.display = 'block';
-                return;
-            }
-
-            button.disabled = true;
-            button.textContent = 'Ingresando...';
-
-            try {
-                await auth.signInWithEmailAndPassword(email, pass);
-            } catch (error) {
-                console.error('Error de autenticación:', error);
-                errorEl.textContent = getAuthErrorMessage(error);
-                errorEl.style.display = 'block';
-            } finally {
-                button.disabled = false;
-                button.textContent = 'Ingresar al Panel';
-            }
+    auth.onAuthStateChanged(user => {
+        if (user) {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+            loadProducts();
+            loadReviews();
+        } else {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('dashboard').classList.remove('active');
         }
+    });
 
-        function getAuthErrorMessage(error) {
-            const code = error?.code || '';
-            const messages = {
-                'auth/invalid-email': 'El correo no es válido.',
-                'auth/user-disabled': 'Esta cuenta está deshabilitada.',
-                'auth/user-not-found': 'No existe una cuenta con ese correo.',
-                'auth/wrong-password': 'La contraseña es incorrecta.',
-                'auth/invalid-credential': 'Correo o contraseña incorrectos.',
-                'auth/too-many-requests': 'Demasiados intentos. Espera un momento e inténtalo de nuevo.'
-            };
-            return messages[code] || 'No se pudo iniciar sesión. Inténtalo nuevamente.';
+    function logoutAdmin() { auth.signOut(); }
+
+    // Navegación suave
+    function scrollToSection(section) {
+        if (section === 'productos') {
+            document.getElementById('seccion-productos').scrollIntoView({ behavior: 'smooth' });
+            setActiveNavButton(0);
+        } else if (section === 'resenas') {
+            document.getElementById('seccion-resenas').scrollIntoView({ behavior: 'smooth' });
+            setActiveNavButton(1);
         }
+    }
 
-        auth.onAuthStateChanged(user => {
-            if (user) {
-                document.getElementById('loginScreen').style.display = 'none';
-                document.getElementById('dashboard').classList.add('active');
-                loadProducts();
-                loadReviews();
-            } else {
-                document.getElementById('loginScreen').style.display = 'flex';
-                document.getElementById('dashboard').classList.remove('active');
-            }
+    function setActiveNavButton(index) {
+        const buttons = document.querySelectorAll('.admin-nav button');
+        buttons.forEach((btn, i) => {
+            btn.classList.toggle('active', i === index);
         });
+    }
 
-        function logoutAdmin() { auth.signOut(); }
+    // ============ ESTADÍSTICAS DEL DASHBOARD ============
+    let productosData = null;
+    let resenasData = null;
 
-        // Navegación suave
-        function scrollToSection(section) {
-            if (section === 'productos') {
-                document.getElementById('seccion-productos').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                setActiveNavButton(0);
-            } else if (section === 'resenas') {
-                document.getElementById('seccion-resenas').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                setActiveNavButton(1);
-            }
-        }
+    function loadDashboardStats() {
+        if (productosData === null || resenasData === null) return;
 
-        function setActiveNavButton(index) {
-            const buttons = document.querySelectorAll('.admin-nav button');
-            buttons.forEach((btn, i) => {
-                btn.classList.toggle('active', i === index);
+        const productos = productosData;
+        const resenas = resenasData;
+
+        const totalProductos = productos ? Object.keys(productos).length : 0;
+
+        let agotados = 0;
+        let enOferta = 0;
+        let rebajados = 0;
+        if (productos) {
+            Object.values(productos).forEach(p => {
+                if (p.agotado === true) agotados++;
+                if (p.oferta && typeof p.oferta === 'string' && p.oferta.trim() !== '') enOferta++;
+                if (p.rebaja && typeof p.rebaja === 'string' && p.rebaja.trim() !== '') rebajados++;
             });
         }
 
-        // ============ ESTADÍSTICAS DEL DASHBOARD ============
-        let productosData = null;
-        let resenasData = null;
+        const totalResenas = resenas ? Object.keys(resenas).length : 0;
 
-        function loadDashboardStats() {
-            if (productosData === null || resenasData === null) return;
-
-            const productos = productosData;
-            const resenas = resenasData;
-
-            const totalProductos = productos ? Object.keys(productos).length : 0;
-
-            let agotados = 0;
-            let enOferta = 0;
-            let rebajados = 0;
-            if (productos) {
-                Object.values(productos).forEach(p => {
-                    if (p.agotado === true) agotados++;
-                    if (p.oferta && typeof p.oferta === 'string' && p.oferta.trim() !== '') enOferta++;
-                    if (p.rebaja && typeof p.rebaja === 'string' && p.rebaja.trim() !== '') rebajados++;
-                });
-            }
-
-            const totalResenas = resenas ? Object.keys(resenas).length : 0;
-
-            let promedioEstrellas = 0;
-            if (resenas && totalResenas > 0) {
-                let sumaEstrellas = 0;
-                Object.values(resenas).forEach(r => {
-                    sumaEstrellas += (typeof r.estrellas === 'number') ? r.estrellas : 0;
-                });
-                promedioEstrellas = (sumaEstrellas / totalResenas).toFixed(1);
-            }
-
-            animateCounter('statTotal', totalProductos);
-            animateCounter('statAgotados', agotados);
-            animateCounter('statOferta', enOferta);
-            animateCounter('statRebaja', rebajados);
-            animateCounter('statResenas', totalResenas);
-            animateCounterFloat('statPromedio', parseFloat(promedioEstrellas));
+        let promedioEstrellas = 0;
+        if (resenas && totalResenas > 0) {
+            let sumaEstrellas = 0;
+            Object.values(resenas).forEach(r => {
+                sumaEstrellas += (typeof r.estrellas === 'number') ? r.estrellas : 0;
+            });
+            promedioEstrellas = (sumaEstrellas / totalResenas).toFixed(1);
         }
 
-        function animateCounter(elementId, target) {
-            const el = document.getElementById(elementId);
-            const current = parseInt(el.textContent) || 0;
-            if (current === target) return;
-            const duration = 600;
-            const startTime = performance.now();
-            function step(timestamp) {
-                const elapsed = timestamp - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                const value = Math.round(current + (target - current) * eased);
-                el.textContent = value;
-                if (progress < 1) requestAnimationFrame(step);
-            }
-            requestAnimationFrame(step);
+        animateCounter('statTotal', totalProductos);
+        animateCounter('statAgotados', agotados);
+        animateCounter('statOferta', enOferta);
+        animateCounter('statRebaja', rebajados);
+        animateCounter('statResenas', totalResenas);
+        animateCounterFloat('statPromedio', parseFloat(promedioEstrellas));
+    }
+
+    function animateCounter(elementId, target) {
+        const el = document.getElementById(elementId);
+        const current = parseInt(el.textContent) || 0;
+        if (current === target) return;
+        const duration = 600;
+        const startTime = performance.now();
+        function step(timestamp) {
+            const elapsed = timestamp - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const value = Math.round(current + (target - current) * eased);
+            el.textContent = value;
+            if (progress < 1) requestAnimationFrame(step);
         }
+        requestAnimationFrame(step);
+    }
 
-        function animateCounterFloat(elementId, target) {
-            const el = document.getElementById(elementId);
-            const current = parseFloat(el.textContent) || 0;
-            if (Math.abs(current - target) < 0.05) { el.textContent = target.toFixed(1); return; }
-            const duration = 600;
-            const startTime = performance.now();
-            function step(timestamp) {
-                const elapsed = timestamp - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                const value = current + (target - current) * eased;
-                el.textContent = value.toFixed(1);
-                if (progress < 1) requestAnimationFrame(step);
-            }
-            requestAnimationFrame(step);
+    function animateCounterFloat(elementId, target) {
+        const el = document.getElementById(elementId);
+        const current = parseFloat(el.textContent) || 0;
+        if (Math.abs(current - target) < 0.05) { el.textContent = target.toFixed(1); return; }
+        const duration = 600;
+        const startTime = performance.now();
+        function step(timestamp) {
+            const elapsed = timestamp - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const value = current + (target - current) * eased;
+            el.textContent = value.toFixed(1);
+            if (progress < 1) requestAnimationFrame(step);
         }
+        requestAnimationFrame(step);
+    }
 
-        // ============ FIN ESTADÍSTICAS ============
+    // ============ FIN ESTADÍSTICAS ============
 
-        // ============ PRODUCTOS ============
-        function loadProducts() {
+    // ============ PRODUCTOS ============
+    function loadProducts() {
+        db.ref('tienda').on('value', snapshot => {
             const list = document.getElementById('adminProductList');
-            list.innerHTML = '<div class="loading-state"><div class="spinner"></div>Cargando productos...</div>';
+            list.innerHTML = '';
+            const data = snapshot.val();
+            productosData = data;
 
-            db.ref('tienda').on('value', snapshot => {
-                productosData = snapshot.val() || {};
-                renderProducts();
+            if (!data) {
+                list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px;">No hay productos aún.</p>';
                 loadDashboardStats();
-            }, error => {
-                console.error('Error cargando productos:', error);
-                productosData = {};
-                list.innerHTML = '<div class="empty-state">⚠️ No se pudieron cargar los productos.</div>';
-                updateResultsCount(0);
-                showToast('No se pudieron cargar los productos.', 'error');
-            });
-        }
-
-        function renderProducts() {
-            const list = document.getElementById('adminProductList');
-            const query = (document.getElementById('productSearch')?.value || '').trim().toLowerCase();
-            const data = productosData || {};
-
-            const entries = Object.entries(data).filter(([id, p]) => {
-                const searchable = [
-                    id,
-                    p?.nombre,
-                    p?.categoria,
-                    p?.descripcion,
-                    p?.precio
-                ].filter(Boolean).join(' ').toLowerCase();
-
-                return !query || searchable.includes(query);
-            });
-
-            updateResultsCount(entries.length);
-
-            if (!entries.length) {
-                list.innerHTML = `<div class="empty-state">${query ? '🔎 No se encontraron productos con esa búsqueda.' : '📦 No hay productos aún.'}</div>`;
                 return;
             }
 
-            list.innerHTML = entries.map(([id, p = {}]) => {
-                const status = [];
-                if (p.agotado === true) status.push('<span class="status-badge status-agotado">AGOTADO</span>');
-                if (typeof p.oferta === 'string' && p.oferta.trim()) status.push('<span class="status-badge status-oferta">OFERTA</span>');
-                if (typeof p.rebaja === 'string' && p.rebaja.trim()) {
-                    status.push(`<span class="status-badge status-rebaja">REBAJA: ${escapeHtml(p.rebaja)}</span>`);
-                }
-                if (p.nuevo === true) status.push('<span class="status-badge status-nuevo">NUEVO</span>');
+            Object.keys(data).forEach(id => {
+                const p = data[id];
 
-                const safeId = encodeURIComponent(id);
-                const image = escapeHtml(p.imagen || '');
-                const name = escapeHtml(p.nombre || 'Sin nombre');
-                const category = escapeHtml(p.categoria || 'Sin categoría');
-                const price = escapeHtml(p.precio || 'Consultar');
+                let statusHtml = '';
+                if (p.agotado) statusHtml += '<span class="status-badge status-agotado">AGOTADO</span> ';
+                if (p.oferta && p.oferta.trim() !== '') statusHtml += '<span class="status-badge status-oferta">OFERTA</span> ';
+                if (p.rebaja && p.rebaja.trim() !== '') statusHtml += '<span class="status-badge status-rebaja">REBAJA: ' + p.rebaja + '</span> ';
+                if (p.nuevo) statusHtml += '<span class="status-badge status-nuevo">NUEVO</span> ';
 
-                return `
-                    <div class="product-card-admin" data-product-id="${safeId}">
-                        <div class="admin-img-wrap">
-                            <img src="${image}"
-                                 class="admin-img"
-                                 alt="${name}"
-                                 loading="lazy"
-                                 onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22%3E%3Crect fill=%22%23fde4ec%22 width=%2280%22 height=%2280%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23a07d94%22 font-size=%2210%22%3ESin img%3C/text%3E%3C/svg%3E'">
-                        </div>
+                list.innerHTML += `
+                    <div class="product-card-admin">
+                        <img src="${p.imagen}" class="admin-img" alt="${p.nombre}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22><rect fill=%22%23fde4ec%22 width=%2280%22 height=%2280%22/><text x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23a07d94%22 font-size=%2210%22>Sin img</text></svg>'">
                         <div class="admin-info">
-                            <h3>${name} <small style="color:var(--muted)">(${escapeHtml(id)})</small></h3>
-                            <p>Categoría: ${category} | Precio: ${price}</p>
-                            ${status.join(' ')}
+                            <h3>${p.nombre} <small style="color:var(--muted)">(${id})</small></h3>
+                            <p>Categoría: ${p.categoria || 'Sin categoría'} | Precio: ${p.precio || 'Consultar'}</p>
+                            ${statusHtml}
                         </div>
                         <div class="admin-actions">
-                            <button class="btn-action btn-edit" onclick="openEditModal(decodeURIComponent('${safeId}'))">Editar</button>
-                            <button class="btn-action btn-toggle" onclick="toggleAgotado(decodeURIComponent('${safeId}'), ${p.agotado === true})">${p.agotado ? 'Activar' : 'Agotado'}</button>
-                            <button class="btn-action btn-offer" onclick="toggleOferta(decodeURIComponent('${safeId}'))">${p.oferta ? 'Quitar Oferta' : 'Oferta'}</button>
-                            <button class="btn-action btn-rebaja" onclick="toggleRebaja(decodeURIComponent('${safeId}'))">${p.rebaja ? 'Quitar Rebaja' : 'Rebaja'}</button>
-                            <button class="btn-action btn-nuevo" onclick="toggleNuevo(decodeURIComponent('${safeId}'), ${p.nuevo === true})">${p.nuevo ? 'Quitar Nuevo' : 'Nuevo'}</button>
-                            <button class="btn-action btn-delete" onclick="deleteProduct(decodeURIComponent('${safeId}'))">Eliminar</button>
+                            <button class="btn-action btn-edit" onclick="openEditModal('${id}')">Editar</button>
+                            <button class="btn-action btn-toggle" onclick="toggleAgotado('${id}', ${p.agotado || false})">${p.agotado ? 'Activar' : 'Agotado'}</button>
+                            <button class="btn-action btn-offer" onclick="toggleOferta('${id}')">${p.oferta ? 'Quitar Oferta' : 'Oferta'}</button>
+                            <button class="btn-action btn-rebaja" onclick="toggleRebaja('${id}')">${p.rebaja ? 'Quitar Rebaja' : 'Rebaja'}</button>
+                            <button class="btn-action btn-nuevo" onclick="toggleNuevo('${id}', ${p.nuevo || false})">${p.nuevo ? 'Quitar Nuevo' : 'Nuevo'}</button>
+                            <button class="btn-action btn-delete" onclick="deleteProduct('${id}')">Eliminar</button>
                         </div>
-                    </div>`;
-            }).join('');
-        }
-
-        function updateResultsCount(count) {
-            const el = document.getElementById('productResultsCount');
-            if (el) el.textContent = `${count} ${count === 1 ? 'producto' : 'productos'}`;
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            if (!container) return;
-
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.textContent = message;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(10px)';
-                setTimeout(() => toast.remove(), 250);
-            }, 2800);
-        }
-
-        async function addProduct() {
-            const id = document.getElementById('newId').value.trim();
-            const nombre = document.getElementById('newNombre').value.trim();
-            const imagen = document.getElementById('newImagen').value.trim();
-            const button = document.getElementById('btnAddProduct');
-
-            if (!id) { showToast('Escribe un ID (ej: p27).', 'error'); return; }
-            if (!/^[a-zA-Z0-9_-]+$/.test(id)) {
-                showToast('El ID solo puede contener letras, números, guion y guion bajo.', 'error');
-                return;
-            }
-            if (!nombre) { showToast('Escribe el nombre del producto.', 'error'); return; }
-            if (!imagen) { showToast('Pega el link de la imagen.', 'error'); return; }
-
-            button.disabled = true;
-            button.textContent = 'Guardando...';
-
-            try {
-                const ref = db.ref('tienda/' + id);
-                const snap = await ref.once('value');
-
-                if (snap.exists() && !confirm(`El ID "${id}" ya existe. ¿Deseas sobrescribirlo?`)) return;
-
-                await ref.set({
-                    categoria: document.getElementById('newCategoria').value,
-                    nombre,
-                    descripcion: document.getElementById('newDesc').value.trim(),
-                    precio: document.getElementById('newPrecio').value.trim(),
-                    imagen,
-                    mensaje: nombre,
-                    oferta: document.getElementById('newOferta').value.trim(),
-                    rebaja: document.getElementById('newRebaja').value.trim(),
-                    agotado: false,
-                    nuevo: true
-                });
-
-                ['newId','newNombre','newDesc','newPrecio','newOferta','newRebaja','newImagen']
-                    .forEach(id => document.getElementById(id).value = '');
-
-                showToast('¡Producto agregado exitosamente!', 'success');
-            } catch (error) {
-                console.error('Error agregando producto:', error);
-                showToast('No se pudo guardar el producto.', 'error');
-            } finally {
-                button.disabled = false;
-                button.textContent = '+ Agregar Producto';
-            }
-        }
-
-        async function toggleAgotado(id, currentState) {
-            try {
-                await db.ref('tienda/' + id + '/agotado').set(!currentState);
-                showToast(currentState ? 'Producto activado.' : 'Producto marcado como agotado.', 'success');
-            } catch (error) {
-                console.error(error);
-                showToast('No se pudo cambiar el estado.', 'error');
-            }
-        }
-
-        async function toggleOferta(id) {
-            try {
-                const ref = db.ref('tienda/' + id + '/oferta');
-                const snap = await ref.once('value');
-
-                if (snap.val()) {
-                    await ref.remove();
-                    showToast('Oferta eliminada.', 'success');
-                    return;
-                }
-
-                const text = prompt('Escribe el texto de la oferta:');
-                if (text && text.trim()) {
-                    await ref.set(text.trim());
-                    showToast('Oferta agregada.', 'success');
-                }
-            } catch (error) {
-                console.error(error);
-                showToast('No se pudo actualizar la oferta.', 'error');
-            }
-        }
-
-        async function toggleRebaja(id) {
-            try {
-                const ref = db.ref('tienda/' + id + '/rebaja');
-                const snap = await ref.once('value');
-
-                if (snap.val()) {
-                    await ref.remove();
-                    showToast('Rebaja eliminada.', 'success');
-                    return;
-                }
-
-                const text = prompt('Escribe el precio rebajado (ej: Q99.00):');
-                if (text && text.trim()) {
-                    await ref.set(text.trim());
-                    showToast('Rebaja agregada.', 'success');
-                }
-            } catch (error) {
-                console.error(error);
-                showToast('No se pudo actualizar la rebaja.', 'error');
-            }
-        }
-
-        async function toggleNuevo(id, currentState) {
-            try {
-                await db.ref('tienda/' + id + '/nuevo').set(!currentState);
-                showToast(currentState ? 'Etiqueta "Nuevo" quitada.' : 'Producto marcado como nuevo.', 'success');
-            } catch (error) {
-                console.error(error);
-                showToast('No se pudo actualizar el estado.', 'error');
-            }
-        }
-
-        async function deleteProduct(id) {
-            if (!confirm(`¿Eliminar el producto "${id}" permanentemente?`)) return;
-
-            try {
-                await db.ref('tienda/' + id).remove();
-                showToast('Producto eliminado.', 'success');
-            } catch (error) {
-                console.error(error);
-                showToast('No se pudo eliminar el producto.', 'error');
-            }
-        }
-
-        function openEditModal(id) {
-            db.ref('tienda/' + id).once('value').then(snap => {
-                const p = snap.val();
-                document.getElementById('editId').value = id;
-                document.getElementById('editNombre').value = p.nombre || '';
-                document.getElementById('editDesc').value = p.descripcion || '';
-                document.getElementById('editPrecio').value = p.precio || '';
-                document.getElementById('editOferta').value = p.oferta || '';
-                document.getElementById('editRebaja').value = p.rebaja || '';
-                document.getElementById('editImagen').value = p.imagen || '';
-                document.getElementById('editCategoria').value = p.categoria || 'aretes';
-                document.getElementById('editModal').classList.add('active');
+                    </div>
+                `;
             });
+
+            loadDashboardStats();
+        });
+    }
+
+    async function addProduct() {
+        const id = document.getElementById('newId').value.trim();
+        const nombre = document.getElementById('newNombre').value.trim();
+        const imagen = document.getElementById('newImagen').value.trim();
+
+        if (!id) { alert("Escribe un ID (ej: p27)"); return; }
+        if (!nombre) { alert("Escribe el nombre del producto"); return; }
+        if (!imagen) { alert("Pega el link de la imagen"); return; }
+
+        const snap = await db.ref('tienda/' + id).once('value');
+        if (snap.exists()) {
+            if (!confirm("El ID '" + id + "' ya existe. ¿Deseas sobrescribirlo?")) return;
         }
 
-        function closeEditModal() { document.getElementById('editModal').classList.remove('active'); }
-
-        async function saveEdit() {
-            const id = document.getElementById('editId').value;
-            const nombre = document.getElementById('editNombre').value.trim();
-
-            if (!nombre) {
-                showToast('El nombre es obligatorio.', 'error');
-                return;
-            }
-
-            const button = document.querySelector('.btn-save');
-            button.disabled = true;
-            button.textContent = 'Guardando...';
-
-            try {
-                const snap = await db.ref('tienda/' + id).once('value');
-                if (!snap.exists()) {
-                    showToast('El producto ya no existe.', 'error');
-                    closeEditModal();
-                    return;
-                }
-
-                await db.ref('tienda/' + id).update({
-                    nombre,
-                    descripcion: document.getElementById('editDesc').value.trim(),
-                    precio: document.getElementById('editPrecio').value.trim(),
-                    oferta: document.getElementById('editOferta').value.trim(),
-                    rebaja: document.getElementById('editRebaja').value.trim(),
-                    imagen: document.getElementById('editImagen').value.trim(),
-                    categoria: document.getElementById('editCategoria').value,
-                    mensaje: nombre,
-                    nuevo: snap.val()?.nuevo === true
-                });
-
-                closeEditModal();
-                showToast('Producto actualizado correctamente.', 'success');
-            } catch (error) {
-                console.error('Error actualizando producto:', error);
-                showToast('No se pudo actualizar el producto.', 'error');
-            } finally {
-                button.disabled = false;
-                button.textContent = 'Guardar Cambios';
-            }
-        }
-
-        // ============ RESEÑAS ============
-        function loadReviews() {
-            db.ref('resenas').on('value', snapshot => {
-                const container = document.getElementById('adminReviewList');
-                const data = snapshot.val();
-                resenasData = data || {};
-
-                if (!data) {
-                    container.innerHTML = '<div class="empty-state">💬 No hay reseñas aún.</div>';
-                    loadDashboardStats();
-                    return;
-                }
-
-                const arr = Object.entries(data).reverse();
-
-                container.innerHTML = arr.map(([key, review = {}]) => {
-                    const date = review.fecha
-                        ? new Date(review.fecha).toLocaleDateString('es-GT', {
-                            year: 'numeric', month: 'long', day: 'numeric'
-                          })
-                        : 'Sin fecha';
-
-                    const rating = Math.max(0, Math.min(5, Number(review.estrellas) || 0));
-                    const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
-
-                    return `
-                        <div class="review-card">
-                            <div class="review-info">
-                                <h3>${escapeHtml(review.nombre || 'Anónimo')}</h3>
-                                <div class="review-stars">${stars}</div>
-                                <p class="review-text">"${escapeHtml(review.texto || '')}"</p>
-                                <div class="review-date">${escapeHtml(date)}</div>
-                            </div>
-                            <div class="admin-actions">
-                                <button class="btn-action btn-delete-review" onclick="deleteReview(decodeURIComponent('${encodeURIComponent(key)}'))">Eliminar</button>
-                            </div>
-                        </div>`;
-                }).join('');
-
-                loadDashboardStats();
-            }, error => {
-                console.error('Error cargando reseñas:', error);
-                document.getElementById('adminReviewList').innerHTML =
-                    '<div class="empty-state">⚠️ No se pudieron cargar las reseñas.</div>';
-                showToast('No se pudieron cargar las reseñas.', 'error');
-            });
-        }
-
-        async function deleteReview(key) {
-            if (!confirm('¿Eliminar esta reseña permanentemente?')) return;
-
-            try {
-                await db.ref('resenas/' + key).remove();
-                showToast('Reseña eliminada.', 'success');
-            } catch (error) {
-                console.error('Error eliminando reseña:', error);
-                showToast('No se pudo eliminar la reseña.', 'error');
-            }
-        }
-
-        function escapeHtml(value) {
-            if (value === null || value === undefined) return '';
-            return String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        // ============ ATAJOS Y UX ============
-        document.addEventListener('DOMContentLoaded', () => {
-            const search = document.getElementById('productSearch');
-            if (search) search.addEventListener('input', renderProducts);
-
-            const pass = document.getElementById('passInput');
-            if (pass) {
-                pass.addEventListener('keydown', event => {
-                    if (event.key === 'Enter') loginAdmin();
-                });
-            }
-
-            const modal = document.getElementById('editModal');
-            if (modal) {
-                modal.addEventListener('click', event => {
-                    if (event.target === modal) closeEditModal();
-                });
-            }
-
-            document.addEventListener('keydown', event => {
-                if (event.key === 'Escape') closeEditModal();
-                if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-                    event.preventDefault();
-                    search?.focus();
-                }
-            });
+        await db.ref('tienda/' + id).set({
+            categoria: document.getElementById('newCategoria').value,
+            nombre: nombre,
+            descripcion: document.getElementById('newDesc').value.trim(),
+            precio: document.getElementById('newPrecio').value.trim(),
+            imagen: imagen,
+            mensaje: nombre,
+            oferta: document.getElementById('newOferta').value.trim(),
+            rebaja: document.getElementById('newRebaja').value.trim(),
+            agotado: false,
+            nuevo: true
         });
 
-    </script>
+        alert("¡Producto agregado exitosamente!");
+        document.getElementById('newId').value = '';
+        document.getElementById('newNombre').value = '';
+        document.getElementById('newDesc').value = '';
+        document.getElementById('newPrecio').value = '';
+        document.getElementById('newOferta').value = '';
+        document.getElementById('newRebaja').value = '';
+        document.getElementById('newImagen').value = '';
+    }
+
+    function toggleAgotado(id, currentState) { db.ref('tienda/' + id + '/agotado').set(!currentState); }
+
+    function toggleOferta(id) {
+        db.ref('tienda/' + id + '/oferta').once('value').then(snap => {
+            if (snap.val()) { db.ref('tienda/' + id + '/oferta').remove(); }
+            else {
+                const text = prompt("Escribe el texto de la oferta:");
+                if (text && text.trim() !== '') db.ref('tienda/' + id + '/oferta').set(text.trim());
+            }
+        });
+    }
+
+    function toggleRebaja(id) {
+        db.ref('tienda/' + id + '/rebaja').once('value').then(snap => {
+            if (snap.val()) { db.ref('tienda/' + id + '/rebaja').remove(); }
+            else {
+                const text = prompt("Escribe el precio rebajado (ej: Q99.00):");
+                if (text && text.trim() !== '') db.ref('tienda/' + id + '/rebaja').set(text.trim());
+            }
+        });
+    }
+
+    function toggleNuevo(id, currentState) { db.ref('tienda/' + id + '/nuevo').set(!currentState); }
+
+    function deleteProduct(id) {
+        if (confirm("¿Eliminar el producto '" + id + "' permanentemente?")) {
+            db.ref('tienda/' + id).remove();
+        }
+    }
+
+    function openEditModal(id) {
+        db.ref('tienda/' + id).once('value').then(snap => {
+            const p = snap.val();
+            document.getElementById('editId').value = id;
+            document.getElementById('editNombre').value = p.nombre || '';
+            document.getElementById('editDesc').value = p.descripcion || '';
+            document.getElementById('editPrecio').value = p.precio || '';
+            document.getElementById('editOferta').value = p.oferta || '';
+            document.getElementById('editRebaja').value = p.rebaja || '';
+            document.getElementById('editImagen').value = p.imagen || '';
+            document.getElementById('editCategoria').value = p.categoria || 'aretes';
+            document.getElementById('editModal').classList.add('active');
+        });
+    }
+
+    function closeEditModal() { document.getElementById('editModal').classList.remove('active'); }
+
+    function saveEdit() {
+        const id = document.getElementById('editId').value;
+        const nombre = document.getElementById('editNombre').value.trim();
+        if (!nombre) { alert("El nombre es obligatorio"); return; }
+
+        db.ref('tienda/' + id + '/nuevo').once('value').then(snap => {
+            db.ref('tienda/' + id).update({
+                nombre: nombre,
+                descripcion: document.getElementById('editDesc').value.trim(),
+                precio: document.getElementById('editPrecio').value.trim(),
+                oferta: document.getElementById('editOferta').value.trim(),
+                rebaja: document.getElementById('editRebaja').value.trim(),
+                imagen: document.getElementById('editImagen').value.trim(),
+                categoria: document.getElementById('editCategoria').value,
+                mensaje: nombre,
+                nuevo: snap.val() === true
+            }).then(() => {
+                closeEditModal();
+                alert("Producto actualizado correctamente");
+            });
+        });
+    }
+
+    // ============ RESEÑAS ============
+    function loadReviews() {
+        db.ref('resenas').on('value', snapshot => {
+            const container = document.getElementById('adminReviewList');
+            container.innerHTML = '';
+            const data = snapshot.val();
+            resenasData = data;
+
+            if (!data) {
+                container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px;">No hay reseñas aún.</p>';
+                loadDashboardStats();
+                return;
+            }
+
+            const arr = Object.entries(data).reverse();
+            arr.forEach(([key, review]) => {
+                const date = review.fecha ? new Date(review.fecha).toLocaleDateString('es-GT', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Sin fecha';
+                const stars = '★'.repeat(review.estrellas || 5) + '☆'.repeat(5 - (review.estrellas || 5));
+                container.innerHTML += `
+                    <div class="review-card">
+                        <div class="review-info">
+                            <h3>${escapeHtml(review.nombre || 'Anónimo')}</h3>
+                            <div class="review-stars">${stars}</div>
+                            <p class="review-text">"${escapeHtml(review.texto || '')}"</p>
+                            <div class="review-date">${date}</div>
+                        </div>
+                        <div class="admin-actions">
+                            <button class="btn-action btn-delete-review" onclick="deleteReview('${key}')">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            loadDashboardStats();
+        });
+    }
+
+    function deleteReview(key) {
+        if (confirm("¿Eliminar esta reseña permanentemente?")) {
+            db.ref('resenas/' + key).remove()
+                .then(() => alert("Reseña eliminada"))
+                .catch(err => alert("Error: " + err.message));
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+</script>
+
 </body>
 </html>
