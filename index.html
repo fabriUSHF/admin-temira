@@ -182,6 +182,253 @@
             .stat-number { font-size: 1.5rem; }
             .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; }
         }
+
+        /* ============ MEJORAS DE UX / RESPONSIVE ============ */
+        html { scroll-behavior: smooth; }
+        body { overflow-x: hidden; }
+        button, input, select { -webkit-tap-highlight-color: transparent; }
+        button:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid rgba(236,72,153,.22);
+            outline-offset: 2px;
+        }
+
+        .dashboard {
+            width: 100%;
+            padding: clamp(16px, 3vw, 30px);
+        }
+
+        .dash-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(248,242,245,.92);
+            backdrop-filter: blur(14px);
+            padding-top: 14px;
+        }
+
+        .dash-header h1 {
+            font-size: clamp(1.45rem, 4vw, 2rem);
+        }
+
+        .admin-nav {
+            position: sticky;
+            top: 78px;
+            z-index: 90;
+            padding: 8px;
+            border-radius: var(--radius-pill);
+            background: rgba(255,255,255,.82);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 5px 20px rgba(61,34,51,.05);
+            border: 1px solid var(--border);
+        }
+
+        .admin-nav button { flex: 0 0 auto; }
+
+        #seccion-productos, #seccion-resenas { scroll-margin-top: 120px; }
+
+        .product-toolbar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1 1 280px;
+            min-width: 0;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 13px 16px 13px 42px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            background: var(--white);
+            font-family: 'Montserrat', sans-serif;
+            outline: none;
+            transition: .25s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--pink-500);
+            box-shadow: 0 0 0 4px rgba(236,72,153,.08);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: .55;
+            pointer-events: none;
+        }
+
+        .results-count {
+            color: var(--muted);
+            font-size: .72rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .product-card-admin {
+            align-items: stretch;
+        }
+
+        .admin-img-wrap {
+            position: relative;
+            flex: 0 0 80px;
+            width: 80px;
+            height: 80px;
+        }
+
+        .admin-img-wrap .admin-img {
+            width: 100%;
+            height: 100%;
+        }
+
+        .admin-info {
+            min-width: 0;
+        }
+
+        .admin-info h3 {
+            overflow-wrap: anywhere;
+        }
+
+        .admin-info p {
+            overflow-wrap: anywhere;
+        }
+
+        .admin-actions {
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .btn-action:disabled,
+        .btn-add:disabled,
+        .btn-save:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .empty-state {
+            color: var(--muted);
+            text-align: center;
+            padding: 48px 20px;
+            background: rgba(255,255,255,.7);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+        }
+
+        .loading-state {
+            color: var(--muted);
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        .spinner {
+            width: 28px;
+            height: 28px;
+            border: 3px solid var(--pink-100);
+            border-top-color: var(--pink-500);
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .toast-container {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: min(360px, calc(100vw - 32px));
+        }
+
+        .toast {
+            background: var(--dark);
+            color: white;
+            padding: 13px 16px;
+            border-radius: 13px;
+            box-shadow: 0 12px 35px rgba(61,34,51,.22);
+            font-size: .78rem;
+            line-height: 1.4;
+            animation: toastIn .25s ease both;
+        }
+
+        .toast.success { border-left: 4px solid #22c55e; }
+        .toast.error { border-left: 4px solid #ef4444; }
+        .toast.info { border-left: 4px solid var(--pink-500); }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-content {
+            max-height: min(90vh, 720px);
+            overflow-y: auto;
+        }
+
+        .modal-edit.active { padding: 16px; }
+
+        @media (max-width: 760px) {
+            .dash-header { top: 0; }
+            .admin-nav { top: 70px; overflow-x: auto; justify-content: flex-start; }
+            .form-section { padding: 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .product-card-admin, .review-card {
+                flex-direction: column;
+                text-align: left;
+                gap: 14px;
+            }
+            .admin-img-wrap {
+                width: 100%;
+                height: 180px;
+                flex-basis: auto;
+            }
+            .admin-img {
+                width: 100% !important;
+                height: 180px !important;
+            }
+            .admin-actions {
+                justify-content: flex-start;
+                width: 100%;
+            }
+            .btn-action {
+                flex: 1 1 auto;
+                min-height: 38px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stat-card { min-width: 0; }
+            .stat-label { font-size: .62rem; letter-spacing: .7px; }
+            .login-box { padding: 36px 22px; }
+            #seccion-productos, #seccion-resenas { scroll-margin-top: 120px; }
+
+        .product-toolbar { align-items: stretch; }
+            .results-count { text-align: center; }
+            .toast-container { right: 16px; bottom: 16px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -274,8 +521,17 @@
             </div>
 
             <div class="product-list-section">
-                <h2>Productos Actuales</h2>
-                <div id="adminProductList"></div>
+                <div class="product-toolbar">
+                    <h2 style="margin-bottom:0;">Productos Actuales</h2>
+                    <div class="search-box">
+                        <span class="search-icon">🔎</span>
+                        <input type="search" id="productSearch" placeholder="Buscar producto, ID o categoría..." autocomplete="off">
+                    </div>
+                    <div class="results-count" id="productResultsCount">0 productos</div>
+                </div>
+                <div id="adminProductList">
+                    <div class="loading-state"><div class="spinner"></div>Cargando productos...</div>
+                </div>
             </div>
         </div>
 
@@ -287,6 +543,8 @@
             </div>
         </div>
     </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
     <!-- MODAL EDITAR PRODUCTO -->
     <div class="modal-edit" id="editModal">
@@ -327,12 +585,49 @@
         const auth = firebase.auth();
         const db = firebase.database();
 
-        function loginAdmin() {
-            const email = document.getElementById('emailInput').value;
-            const pass = document.getElementById('passInput').value;
-            auth.signInWithEmailAndPassword(email, pass)
-                .then(() => { document.getElementById('loginError').style.display = 'none'; })
-                .catch((error) => { document.getElementById('loginError').style.display = 'block'; });
+        async function loginAdmin() {
+            const emailInput = document.getElementById('emailInput');
+            const passInput = document.getElementById('passInput');
+            const errorEl = document.getElementById('loginError');
+            const button = document.querySelector('.login-box button');
+
+            const email = emailInput.value.trim();
+            const pass = passInput.value;
+
+            errorEl.style.display = 'none';
+
+            if (!email || !pass) {
+                errorEl.textContent = 'Completa el correo y la contraseña.';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = 'Ingresando...';
+
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
+            } catch (error) {
+                console.error('Error de autenticación:', error);
+                errorEl.textContent = getAuthErrorMessage(error);
+                errorEl.style.display = 'block';
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Ingresar al Panel';
+            }
+        }
+
+        function getAuthErrorMessage(error) {
+            const code = error?.code || '';
+            const messages = {
+                'auth/invalid-email': 'El correo no es válido.',
+                'auth/user-disabled': 'Esta cuenta está deshabilitada.',
+                'auth/user-not-found': 'No existe una cuenta con ese correo.',
+                'auth/wrong-password': 'La contraseña es incorrecta.',
+                'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+                'auth/too-many-requests': 'Demasiados intentos. Espera un momento e inténtalo de nuevo.'
+            };
+            return messages[code] || 'No se pudo iniciar sesión. Inténtalo nuevamente.';
         }
 
         auth.onAuthStateChanged(user => {
@@ -352,10 +647,10 @@
         // Navegación suave
         function scrollToSection(section) {
             if (section === 'productos') {
-                document.getElementById('seccion-productos').scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('seccion-productos').scrollIntoView({ behavior: 'smooth', block: 'start' });
                 setActiveNavButton(0);
             } else if (section === 'resenas') {
-                document.getElementById('seccion-resenas').scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('seccion-resenas').scrollIntoView({ behavior: 'smooth', block: 'start' });
                 setActiveNavButton(1);
             }
         }
@@ -447,115 +742,230 @@
 
         // ============ PRODUCTOS ============
         function loadProducts() {
+            const list = document.getElementById('adminProductList');
+            list.innerHTML = '<div class="loading-state"><div class="spinner"></div>Cargando productos...</div>';
+
             db.ref('tienda').on('value', snapshot => {
-                const list = document.getElementById('adminProductList');
-                list.innerHTML = '';
-                const data = snapshot.val();
-                productosData = data;
-
-                if (!data) {
-                    list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px;">No hay productos aún.</p>';
-                    loadDashboardStats();
-                    return;
-                }
-
-                Object.keys(data).forEach(id => {
-                    const p = data[id];
-
-                    let statusHtml = '';
-                    if (p.agotado) statusHtml += '<span class="status-badge status-agotado">AGOTADO</span> ';
-                    if (p.oferta && p.oferta.trim() !== '') statusHtml += '<span class="status-badge status-oferta">OFERTA</span> ';
-                    if (p.rebaja && p.rebaja.trim() !== '') statusHtml += '<span class="status-badge status-rebaja">REBAJA: ' + p.rebaja + '</span> ';
-                    if (p.nuevo) statusHtml += '<span class="status-badge status-nuevo">NUEVO</span> ';
-
-                    list.innerHTML += `
-                        <div class="product-card-admin">
-                            <img src="${p.imagen}" class="admin-img" alt="${p.nombre}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22><rect fill=%22%23fde4ec%22 width=%2280%22 height=%2280%22/><text x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23a07d94%22 font-size=%2210%22>Sin img</text></svg>'">
-                            <div class="admin-info">
-                                <h3>${p.nombre} <small style="color:var(--muted)">(${id})</small></h3>
-                                <p>Categoría: ${p.categoria || 'Sin categoría'} | Precio: ${p.precio || 'Consultar'}</p>
-                                ${statusHtml}
-                            </div>
-                            <div class="admin-actions">
-                                <button class="btn-action btn-edit" onclick="openEditModal('${id}')">Editar</button>
-                                <button class="btn-action btn-toggle" onclick="toggleAgotado('${id}', ${p.agotado || false})">${p.agotado ? 'Activar' : 'Agotado'}</button>
-                                <button class="btn-action btn-offer" onclick="toggleOferta('${id}')">${p.oferta ? 'Quitar Oferta' : 'Oferta'}</button>
-                                <button class="btn-action btn-rebaja" onclick="toggleRebaja('${id}')">${p.rebaja ? 'Quitar Rebaja' : 'Rebaja'}</button>
-                                <button class="btn-action btn-nuevo" onclick="toggleNuevo('${id}', ${p.nuevo || false})">${p.nuevo ? 'Quitar Nuevo' : 'Nuevo'}</button>
-                                <button class="btn-action btn-delete" onclick="deleteProduct('${id}')">Eliminar</button>
-                            </div>
-                        </div>
-                    `;
-                });
-
+                productosData = snapshot.val() || {};
+                renderProducts();
                 loadDashboardStats();
+            }, error => {
+                console.error('Error cargando productos:', error);
+                productosData = {};
+                list.innerHTML = '<div class="empty-state">⚠️ No se pudieron cargar los productos.</div>';
+                updateResultsCount(0);
+                showToast('No se pudieron cargar los productos.', 'error');
             });
+        }
+
+        function renderProducts() {
+            const list = document.getElementById('adminProductList');
+            const query = (document.getElementById('productSearch')?.value || '').trim().toLowerCase();
+            const data = productosData || {};
+
+            const entries = Object.entries(data).filter(([id, p]) => {
+                const searchable = [
+                    id,
+                    p?.nombre,
+                    p?.categoria,
+                    p?.descripcion,
+                    p?.precio
+                ].filter(Boolean).join(' ').toLowerCase();
+
+                return !query || searchable.includes(query);
+            });
+
+            updateResultsCount(entries.length);
+
+            if (!entries.length) {
+                list.innerHTML = `<div class="empty-state">${query ? '🔎 No se encontraron productos con esa búsqueda.' : '📦 No hay productos aún.'}</div>`;
+                return;
+            }
+
+            list.innerHTML = entries.map(([id, p = {}]) => {
+                const status = [];
+                if (p.agotado === true) status.push('<span class="status-badge status-agotado">AGOTADO</span>');
+                if (typeof p.oferta === 'string' && p.oferta.trim()) status.push('<span class="status-badge status-oferta">OFERTA</span>');
+                if (typeof p.rebaja === 'string' && p.rebaja.trim()) {
+                    status.push(`<span class="status-badge status-rebaja">REBAJA: ${escapeHtml(p.rebaja)}</span>`);
+                }
+                if (p.nuevo === true) status.push('<span class="status-badge status-nuevo">NUEVO</span>');
+
+                const safeId = encodeURIComponent(id);
+                const image = escapeHtml(p.imagen || '');
+                const name = escapeHtml(p.nombre || 'Sin nombre');
+                const category = escapeHtml(p.categoria || 'Sin categoría');
+                const price = escapeHtml(p.precio || 'Consultar');
+
+                return `
+                    <div class="product-card-admin" data-product-id="${safeId}">
+                        <div class="admin-img-wrap">
+                            <img src="${image}"
+                                 class="admin-img"
+                                 alt="${name}"
+                                 loading="lazy"
+                                 onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22%3E%3Crect fill=%22%23fde4ec%22 width=%2280%22 height=%2280%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23a07d94%22 font-size=%2210%22%3ESin img%3C/text%3E%3C/svg%3E'">
+                        </div>
+                        <div class="admin-info">
+                            <h3>${name} <small style="color:var(--muted)">(${escapeHtml(id)})</small></h3>
+                            <p>Categoría: ${category} | Precio: ${price}</p>
+                            ${status.join(' ')}
+                        </div>
+                        <div class="admin-actions">
+                            <button class="btn-action btn-edit" onclick="openEditModal(decodeURIComponent('${safeId}'))">Editar</button>
+                            <button class="btn-action btn-toggle" onclick="toggleAgotado(decodeURIComponent('${safeId}'), ${p.agotado === true})">${p.agotado ? 'Activar' : 'Agotado'}</button>
+                            <button class="btn-action btn-offer" onclick="toggleOferta(decodeURIComponent('${safeId}'))">${p.oferta ? 'Quitar Oferta' : 'Oferta'}</button>
+                            <button class="btn-action btn-rebaja" onclick="toggleRebaja(decodeURIComponent('${safeId}'))">${p.rebaja ? 'Quitar Rebaja' : 'Rebaja'}</button>
+                            <button class="btn-action btn-nuevo" onclick="toggleNuevo(decodeURIComponent('${safeId}'), ${p.nuevo === true})">${p.nuevo ? 'Quitar Nuevo' : 'Nuevo'}</button>
+                            <button class="btn-action btn-delete" onclick="deleteProduct(decodeURIComponent('${safeId}'))">Eliminar</button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function updateResultsCount(count) {
+            const el = document.getElementById('productResultsCount');
+            if (el) el.textContent = `${count} ${count === 1 ? 'producto' : 'productos'}`;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 250);
+            }, 2800);
         }
 
         async function addProduct() {
             const id = document.getElementById('newId').value.trim();
             const nombre = document.getElementById('newNombre').value.trim();
             const imagen = document.getElementById('newImagen').value.trim();
+            const button = document.getElementById('btnAddProduct');
 
-            if (!id) { alert("Escribe un ID (ej: p27)"); return; }
-            if (!nombre) { alert("Escribe el nombre del producto"); return; }
-            if (!imagen) { alert("Pega el link de la imagen"); return; }
-
-            const snap = await db.ref('tienda/' + id).once('value');
-            if (snap.exists()) {
-                if (!confirm("El ID '" + id + "' ya existe. ¿Deseas sobrescribirlo?")) return;
+            if (!id) { showToast('Escribe un ID (ej: p27).', 'error'); return; }
+            if (!/^[a-zA-Z0-9_-]+$/.test(id)) {
+                showToast('El ID solo puede contener letras, números, guion y guion bajo.', 'error');
+                return;
             }
+            if (!nombre) { showToast('Escribe el nombre del producto.', 'error'); return; }
+            if (!imagen) { showToast('Pega el link de la imagen.', 'error'); return; }
 
-            await db.ref('tienda/' + id).set({
-                categoria: document.getElementById('newCategoria').value,
-                nombre: nombre,
-                descripcion: document.getElementById('newDesc').value.trim(),
-                precio: document.getElementById('newPrecio').value.trim(),
-                imagen: imagen,
-                mensaje: nombre,
-                oferta: document.getElementById('newOferta').value.trim(),
-                rebaja: document.getElementById('newRebaja').value.trim(),
-                agotado: false,
-                nuevo: true
-            });
+            button.disabled = true;
+            button.textContent = 'Guardando...';
 
-            alert("¡Producto agregado exitosamente!");
-            document.getElementById('newId').value = '';
-            document.getElementById('newNombre').value = '';
-            document.getElementById('newDesc').value = '';
-            document.getElementById('newPrecio').value = '';
-            document.getElementById('newOferta').value = '';
-            document.getElementById('newRebaja').value = '';
-            document.getElementById('newImagen').value = '';
+            try {
+                const ref = db.ref('tienda/' + id);
+                const snap = await ref.once('value');
+
+                if (snap.exists() && !confirm(`El ID "${id}" ya existe. ¿Deseas sobrescribirlo?`)) return;
+
+                await ref.set({
+                    categoria: document.getElementById('newCategoria').value,
+                    nombre,
+                    descripcion: document.getElementById('newDesc').value.trim(),
+                    precio: document.getElementById('newPrecio').value.trim(),
+                    imagen,
+                    mensaje: nombre,
+                    oferta: document.getElementById('newOferta').value.trim(),
+                    rebaja: document.getElementById('newRebaja').value.trim(),
+                    agotado: false,
+                    nuevo: true
+                });
+
+                ['newId','newNombre','newDesc','newPrecio','newOferta','newRebaja','newImagen']
+                    .forEach(id => document.getElementById(id).value = '');
+
+                showToast('¡Producto agregado exitosamente!', 'success');
+            } catch (error) {
+                console.error('Error agregando producto:', error);
+                showToast('No se pudo guardar el producto.', 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = '+ Agregar Producto';
+            }
         }
 
-        function toggleAgotado(id, currentState) { db.ref('tienda/' + id + '/agotado').set(!currentState); }
+        async function toggleAgotado(id, currentState) {
+            try {
+                await db.ref('tienda/' + id + '/agotado').set(!currentState);
+                showToast(currentState ? 'Producto activado.' : 'Producto marcado como agotado.', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('No se pudo cambiar el estado.', 'error');
+            }
+        }
 
-        function toggleOferta(id) {
-            db.ref('tienda/' + id + '/oferta').once('value').then(snap => {
-                if (snap.val()) { db.ref('tienda/' + id + '/oferta').remove(); }
-                else {
-                    const text = prompt("Escribe el texto de la oferta:");
-                    if (text && text.trim() !== '') db.ref('tienda/' + id + '/oferta').set(text.trim());
+        async function toggleOferta(id) {
+            try {
+                const ref = db.ref('tienda/' + id + '/oferta');
+                const snap = await ref.once('value');
+
+                if (snap.val()) {
+                    await ref.remove();
+                    showToast('Oferta eliminada.', 'success');
+                    return;
                 }
-            });
-        }
 
-        function toggleRebaja(id) {
-            db.ref('tienda/' + id + '/rebaja').once('value').then(snap => {
-                if (snap.val()) { db.ref('tienda/' + id + '/rebaja').remove(); }
-                else {
-                    const text = prompt("Escribe el precio rebajado (ej: Q99.00):");
-                    if (text && text.trim() !== '') db.ref('tienda/' + id + '/rebaja').set(text.trim());
+                const text = prompt('Escribe el texto de la oferta:');
+                if (text && text.trim()) {
+                    await ref.set(text.trim());
+                    showToast('Oferta agregada.', 'success');
                 }
-            });
+            } catch (error) {
+                console.error(error);
+                showToast('No se pudo actualizar la oferta.', 'error');
+            }
         }
 
-        function toggleNuevo(id, currentState) { db.ref('tienda/' + id + '/nuevo').set(!currentState); }
+        async function toggleRebaja(id) {
+            try {
+                const ref = db.ref('tienda/' + id + '/rebaja');
+                const snap = await ref.once('value');
 
-        function deleteProduct(id) {
-            if (confirm("¿Eliminar el producto '" + id + "' permanentemente?")) {
-                db.ref('tienda/' + id).remove();
+                if (snap.val()) {
+                    await ref.remove();
+                    showToast('Rebaja eliminada.', 'success');
+                    return;
+                }
+
+                const text = prompt('Escribe el precio rebajado (ej: Q99.00):');
+                if (text && text.trim()) {
+                    await ref.set(text.trim());
+                    showToast('Rebaja agregada.', 'success');
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('No se pudo actualizar la rebaja.', 'error');
+            }
+        }
+
+        async function toggleNuevo(id, currentState) {
+            try {
+                await db.ref('tienda/' + id + '/nuevo').set(!currentState);
+                showToast(currentState ? 'Etiqueta "Nuevo" quitada.' : 'Producto marcado como nuevo.', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('No se pudo actualizar el estado.', 'error');
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm(`¿Eliminar el producto "${id}" permanentemente?`)) return;
+
+            try {
+                await db.ref('tienda/' + id).remove();
+                showToast('Producto eliminado.', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('No se pudo eliminar el producto.', 'error');
             }
         }
 
@@ -576,14 +986,29 @@
 
         function closeEditModal() { document.getElementById('editModal').classList.remove('active'); }
 
-        function saveEdit() {
+        async function saveEdit() {
             const id = document.getElementById('editId').value;
             const nombre = document.getElementById('editNombre').value.trim();
-            if (!nombre) { alert("El nombre es obligatorio"); return; }
 
-            db.ref('tienda/' + id + '/nuevo').once('value').then(snap => {
-                db.ref('tienda/' + id).update({
-                    nombre: nombre,
+            if (!nombre) {
+                showToast('El nombre es obligatorio.', 'error');
+                return;
+            }
+
+            const button = document.querySelector('.btn-save');
+            button.disabled = true;
+            button.textContent = 'Guardando...';
+
+            try {
+                const snap = await db.ref('tienda/' + id).once('value');
+                if (!snap.exists()) {
+                    showToast('El producto ya no existe.', 'error');
+                    closeEditModal();
+                    return;
+                }
+
+                await db.ref('tienda/' + id).update({
+                    nombre,
                     descripcion: document.getElementById('editDesc').value.trim(),
                     precio: document.getElementById('editPrecio').value.trim(),
                     oferta: document.getElementById('editOferta').value.trim(),
@@ -591,63 +1016,118 @@
                     imagen: document.getElementById('editImagen').value.trim(),
                     categoria: document.getElementById('editCategoria').value,
                     mensaje: nombre,
-                    nuevo: snap.val() === true
-                }).then(() => {
-                    closeEditModal();
-                    alert("Producto actualizado correctamente");
+                    nuevo: snap.val()?.nuevo === true
                 });
-            });
+
+                closeEditModal();
+                showToast('Producto actualizado correctamente.', 'success');
+            } catch (error) {
+                console.error('Error actualizando producto:', error);
+                showToast('No se pudo actualizar el producto.', 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Guardar Cambios';
+            }
         }
 
         // ============ RESEÑAS ============
         function loadReviews() {
             db.ref('resenas').on('value', snapshot => {
                 const container = document.getElementById('adminReviewList');
-                container.innerHTML = '';
                 const data = snapshot.val();
-                resenasData = data;
+                resenasData = data || {};
 
                 if (!data) {
-                    container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px;">No hay reseñas aún.</p>';
+                    container.innerHTML = '<div class="empty-state">💬 No hay reseñas aún.</div>';
                     loadDashboardStats();
                     return;
                 }
 
                 const arr = Object.entries(data).reverse();
-                arr.forEach(([key, review]) => {
-                    const date = review.fecha ? new Date(review.fecha).toLocaleDateString('es-GT', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Sin fecha';
-                    const stars = '★'.repeat(review.estrellas || 5) + '☆'.repeat(5 - (review.estrellas || 5));
-                    container.innerHTML += `
+
+                container.innerHTML = arr.map(([key, review = {}]) => {
+                    const date = review.fecha
+                        ? new Date(review.fecha).toLocaleDateString('es-GT', {
+                            year: 'numeric', month: 'long', day: 'numeric'
+                          })
+                        : 'Sin fecha';
+
+                    const rating = Math.max(0, Math.min(5, Number(review.estrellas) || 0));
+                    const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+
+                    return `
                         <div class="review-card">
                             <div class="review-info">
                                 <h3>${escapeHtml(review.nombre || 'Anónimo')}</h3>
                                 <div class="review-stars">${stars}</div>
                                 <p class="review-text">"${escapeHtml(review.texto || '')}"</p>
-                                <div class="review-date">${date}</div>
+                                <div class="review-date">${escapeHtml(date)}</div>
                             </div>
                             <div class="admin-actions">
-                                <button class="btn-action btn-delete-review" onclick="deleteReview('${key}')">Eliminar</button>
+                                <button class="btn-action btn-delete-review" onclick="deleteReview(decodeURIComponent('${encodeURIComponent(key)}'))">Eliminar</button>
                             </div>
-                        </div>
-                    `;
-                });
+                        </div>`;
+                }).join('');
 
                 loadDashboardStats();
+            }, error => {
+                console.error('Error cargando reseñas:', error);
+                document.getElementById('adminReviewList').innerHTML =
+                    '<div class="empty-state">⚠️ No se pudieron cargar las reseñas.</div>';
+                showToast('No se pudieron cargar las reseñas.', 'error');
             });
         }
 
-        function deleteReview(key) {
-            if (confirm("¿Eliminar esta reseña permanentemente?")) {
-                db.ref('resenas/' + key).remove()
-                    .then(() => alert("Reseña eliminada"))
-                    .catch(err => alert("Error: " + err.message));
+        async function deleteReview(key) {
+            if (!confirm('¿Eliminar esta reseña permanentemente?')) return;
+
+            try {
+                await db.ref('resenas/' + key).remove();
+                showToast('Reseña eliminada.', 'success');
+            } catch (error) {
+                console.error('Error eliminando reseña:', error);
+                showToast('No se pudo eliminar la reseña.', 'error');
             }
         }
 
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        function escapeHtml(value) {
+            if (value === null || value === undefined) return '';
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
+
+        // ============ ATAJOS Y UX ============
+        document.addEventListener('DOMContentLoaded', () => {
+            const search = document.getElementById('productSearch');
+            if (search) search.addEventListener('input', renderProducts);
+
+            const pass = document.getElementById('passInput');
+            if (pass) {
+                pass.addEventListener('keydown', event => {
+                    if (event.key === 'Enter') loginAdmin();
+                });
+            }
+
+            const modal = document.getElementById('editModal');
+            if (modal) {
+                modal.addEventListener('click', event => {
+                    if (event.target === modal) closeEditModal();
+                });
+            }
+
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') closeEditModal();
+                if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                    event.preventDefault();
+                    search?.focus();
+                }
+            });
+        });
+
     </script>
 </body>
 </html>
