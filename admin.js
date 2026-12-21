@@ -83,10 +83,10 @@ const buscarProducto = (d, id) => {
 };
 
 /* ---------- Fotos: se reducen y se les quitan los metadatos (ubicación, etc.) ---------- */
-async function subirFoto(archivo) {
+async function subirFoto(archivo, lado = 1200) {
     let img;
     try { img = await createImageBitmap(archivo); } catch { throw new Error('No se pudo leer la foto. Usa JPG, PNG o WebP.'); }
-    const k = Math.min(1, 1200 / Math.max(img.width, img.height));
+    const k = Math.min(1, lado / Math.max(img.width, img.height));
     const c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
     const x = c.getContext('2d');
@@ -96,6 +96,23 @@ async function subirFoto(archivo) {
     if (!b || b.type !== 'image/webp') b = await aBlob('image/jpeg');
     const ruta = 'img/' + crypto.randomUUID() + (b.type === 'image/webp' ? '.webp' : '.jpg');
     await github(ruta, { method: 'PUT', body: JSON.stringify({ message: 'Agregar foto', content: aB64(await b.arrayBuffer()), branch: RAMA }) });
+    return ruta;
+}
+
+const MAX_VIDEO = 25 * 1024 * 1024;
+async function revisarVideo(archivo) {
+    if (!['video/mp4', 'video/webm'].includes(archivo.type)) throw new Error('El video debe ser MP4 o WebM.');
+    if (archivo.size > MAX_VIDEO) throw new Error('El video pesa ' + Math.round(archivo.size / 1048576) + ' MB. El máximo es 25 MB.');
+    const v = document.createElement('video'), url = URL.createObjectURL(archivo);
+    try {
+        await new Promise((ok, mal) => { v.onloadedmetadata = () => v.videoWidth ? ok() : mal(); v.onerror = mal; setTimeout(mal, 15000); v.preload = 'metadata'; v.src = url; });
+    } catch { throw new Error('El navegador no puede reproducir ese video. Expórtalo como MP4 (H.264).'); }
+    finally { v.removeAttribute('src'); URL.revokeObjectURL(url); }
+}
+async function subirVideo(archivo) {
+    const content = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => mal(new Error('No se pudo leer el video.')); r.readAsDataURL(archivo); });
+    const ruta = 'video/' + crypto.randomUUID() + (archivo.type === 'video/webm' ? '.webm' : '.mp4');
+    await github(ruta, { method: 'PUT', body: JSON.stringify({ message: 'Agregar video', content, branch: RAMA }) });
     return ruta;
 }
 
@@ -111,7 +128,7 @@ function entrar(token, d) {
     document.querySelectorAll('.login-box').forEach(f => f.reset());
     $('loginScreen').style.display = 'none';
     $('dashboard').classList.add('active');
-    pintar(); actividad();
+    pintar(); pintarPagina(); actividad();
 }
 function salir() {
     llave = null; datos = null; clearTimeout(temporizador);
@@ -274,17 +291,61 @@ alEnviar('formResena', 'errorResena', async () => {
     $('modalResena').close();
 });
 
+/* ---------- Contenido de la página ---------- */
+let medios = {};   // campo -> File (nuevo) o '' (quitar)
+const campos = () => [...document.querySelectorAll('[data-campo]')];
+function vista(caja, valor) {
+    const v = caja.querySelector('.medio-vista'), campo = caja.dataset.medio;
+    if (caja._url) { URL.revokeObjectURL(caja._url); caja._url = null; }
+    caja.querySelector('.btn-delete').hidden = !valor;
+    if (!valor) return v.replaceChildren('Vacío');
+    if (campo === 'video' && typeof valor === 'string') return v.replaceChildren('Video publicado');
+    const n = document.createElement(campo === 'video' ? 'video' : 'img');
+    if (campo === 'video') n.muted = true; else n.alt = '';
+    n.src = typeof valor === 'string' ? RAW + valor : (caja._url = URL.createObjectURL(valor));
+    v.replaceChildren(n);
+}
+function pintarPagina() {
+    const c = datos.contenido || {};
+    medios = {};
+    campos().forEach(i => { i.value = c[i.dataset.campo] || ''; });
+    document.querySelectorAll('[data-medio]').forEach(m => vista(m, c[m.dataset.medio]));
+}
+document.querySelectorAll('[data-medio]').forEach(m => {
+    const campo = m.dataset.medio, input = m.querySelector('input');
+    input.addEventListener('change', async () => {
+        const a = input.files[0]; input.value = '';
+        if (!a) return;
+        try { if (campo === 'video') await revisarVideo(a); else (await createImageBitmap(a)).close(); }
+        catch (e) { return avisar(campo === 'video' ? e.message : 'No se pudo leer la imagen. Usa JPG, PNG o WebP.', true); }
+        medios[campo] = a; vista(m, a);
+    });
+    m.querySelector('.btn-delete').addEventListener('click', () => { medios[campo] = ''; vista(m, ''); });
+});
+alEnviar('formPagina', 'errorPagina', async () => {
+    const antes = datos.contenido || {}, cambios = {};
+    campos().forEach(i => { const v = i.value.trim(); if (v !== (antes[i.dataset.campo] || '')) cambios[i.dataset.campo] = v; });
+    if (cambios.instagramPost && !/^https:\/\/(www\.)?instagram\.com\/([\w.]+\/)?(p|reel)\/[\w-]+/.test(cambios.instagramPost)) throw new Error('El enlace de Instagram debe ser de una publicación o reel, por ejemplo https://www.instagram.com/p/...');
+    for (const [campo, a] of Object.entries(medios)) {
+        if (a) { avisar('Subiendo ' + (campo === 'video' ? 'video' : 'imagen') + '...'); medios[campo] = cambios[campo] = typeof a === 'string' ? a : campo === 'video' ? await subirVideo(a) : await subirFoto(a, campo.startsWith('portada') ? 2000 : 1200); }
+        else cambios[campo] = '';
+    }
+    if (!Object.keys(cambios).length) return avisar('No hay cambios que guardar.');
+    await cambiar('Actualizar contenido de la página', d => { d.contenido = { ...d.contenido, ...cambios }; });
+    pintarPagina();
+});
+
 /* ---------- Botones ---------- */
 $('btnNuevo').addEventListener('click', () => abrirProducto(null));
 $('btnNuevaResena').addEventListener('click', () => { $('formResena').reset(); $('errorResena').style.display = 'none'; $('modalResena').showModal(); });
 document.querySelectorAll('[data-cerrar]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 $('buscar').addEventListener('input', pintarProductos);
-function ver(resenas) {
-    $('seccionProductos').hidden = resenas; $('seccionResenas').hidden = !resenas;
-    $('navProductos').classList.toggle('active', !resenas); $('navResenas').classList.toggle('active', resenas);
+function ver(cual) {
+    for (const [nav, sec] of [['navProductos', 'seccionProductos'], ['navResenas', 'seccionResenas'], ['navPagina', 'formPagina']]) {
+        $(nav).classList.toggle('active', nav === cual); $(sec).hidden = nav !== cual;
+    }
 }
-$('navProductos').addEventListener('click', () => ver(false));
-$('navResenas').addEventListener('click', () => ver(true));
+['navProductos', 'navResenas', 'navPagina'].forEach(n => $(n).addEventListener('click', () => ver(n)));
 $('btnRespaldo').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' }));

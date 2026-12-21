@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://raw.githubusercontent.com data:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://raw.githubusercontent.com data: blob:; media-src blob:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
@@ -202,6 +202,18 @@
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--pink-600); outline-offset: 2px; }
     .aviso { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--dark); color: white; padding: 14px 24px; border-radius: var(--radius); font-size: 0.8rem; max-width: 90%; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 2000; }
     .aviso.visible { opacity: 1; } .aviso.error { background: #b91c1c; }
+    .form-pagina fieldset { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
+    .form-pagina h2 { font-family: "Playfair Display", serif; font-size: 1.4rem; letter-spacing: 2px; font-weight: 400; }
+    .form-pagina legend { font-weight: 600; font-size: 0.95rem; padding: 0 8px; }
+    .form-pagina label:not(.btn-action) { display: block; font-size: 0.8rem; color: var(--dark-soft); margin-bottom: 14px; }
+    .form-pagina [data-campo] { width: 100%; margin-top: 5px; padding: 12px; border: 1px solid #d9b8c8; border-radius: var(--radius-sm); font: inherit; font-size: 0.9rem; line-height: 1.6; color: var(--dark); resize: vertical; }
+    .medio { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; font-size: 0.85rem; }
+    .medio .admin-actions { margin-top: 8px; justify-content: flex-start; }
+    .medio-vista { flex: none; width: 90px; height: 90px; border-radius: var(--radius-sm); overflow: hidden; background: var(--pink-50); display: grid; place-items: center; text-align: center; font-size: 0.7rem; color: var(--dark-soft); }
+    .medio-vista img, .medio-vista video { width: 100%; height: 100%; object-fit: cover; }
+    .medio input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; } .medio label { position: relative; } .medio label:focus-within { outline: 2px solid var(--pink-600); outline-offset: 2px; }
+    .ayuda { font-size: 0.78rem; line-height: 1.6; color: var(--dark-soft); margin-bottom: 16px; }
+    .guardar { position: sticky; bottom: 0; padding: 14px 0; background: var(--bg); }
 </style>
 </head>
 <body>
@@ -249,6 +261,7 @@
     <div class="admin-nav">
         <button class="active" id="navProductos">📦 Productos</button>
         <button id="navResenas">⭐ Reseñas</button>
+        <button id="navPagina">🖼️ Página</button>
     </div>
 
     <div class="product-list-section" id="seccionProductos">
@@ -261,6 +274,24 @@
         <div class="titulo"><h2>Reseñas de Clientes</h2><button class="btn-add" id="btnNuevaResena">+ Agregar Reseña</button></div>
         <div id="listaResenas"></div>
     </div>
+
+    <form id="formPagina" class="form-pagina" hidden>
+        <div class="titulo"><h2>Contenido de la página</h2></div>
+        <p class="ayuda">Lo que dejes vacío o quites no se muestra en la tienda. Nada cambia hasta que pulses "Guardar cambios".</p>
+        <fieldset><legend>Inicio: imagen grande</legend>
+            <div class="medio" data-medio="portada1"><span class="medio-vista"></span><div><strong>Imagen principal</strong><div class="admin-actions"><label class="btn-action btn-edit">Elegir imagen<input type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="btn-action btn-delete">Quitar</button></div></div></div><div class="medio" data-medio="portada2"><span class="medio-vista"></span><div><strong>Segunda imagen (opcional)</strong><div class="admin-actions"><label class="btn-action btn-edit">Elegir imagen<input type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="btn-action btn-delete">Quitar</button></div></div></div><div class="medio" data-medio="portada3"><span class="medio-vista"></span><div><strong>Tercera imagen (opcional)</strong><div class="admin-actions"><label class="btn-action btn-edit">Elegir imagen<input type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="btn-action btn-delete">Quitar</button></div></div></div>
+            <label>Frase principal<input data-campo="lema" maxlength="80"></label>
+        </fieldset>
+        <fieldset><legend>Inicio: párrafo con imagen en arco</legend><label>Título<input data-campo="titulo1" maxlength="80"></label><label>Párrafo<textarea data-campo="texto1" rows="5" maxlength="900"></textarea></label><div class="medio" data-medio="imagen1"><span class="medio-vista"></span><div><strong>Imagen en arco</strong><div class="admin-actions"><label class="btn-action btn-edit">Elegir imagen<input type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="btn-action btn-delete">Quitar</button></div></div></div></fieldset>
+        <fieldset><legend>Inicio: imagen circular con párrafo</legend><div class="medio" data-medio="imagen2"><span class="medio-vista"></span><div><strong>Imagen circular</strong><div class="admin-actions"><label class="btn-action btn-edit">Elegir imagen<input type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="btn-action btn-delete">Quitar</button></div></div></div><label>Título<input data-campo="titulo2" maxlength="80"></label><label>Párrafo<textarea data-campo="texto2" rows="5" maxlength="900"></textarea></label></fieldset>
+        <fieldset><legend>Inicio: video</legend><div class="medio" data-medio="video"><span class="medio-vista"></span><div><strong>Video (MP4 o WebM, máximo 25 MB)</strong><div class="admin-actions"><label class="btn-action btn-edit">Elegir video<input type="file" accept="video/mp4,video/webm"></label><button type="button" class="btn-action btn-delete">Quitar</button></div></div></div>
+            <p class="ayuda">Los videos grabados con el celular pueden guardar la ubicación. Si te preocupa, usa uno descargado de tus redes o exportado desde un editor.</p></fieldset>
+        <fieldset><legend>Contacto</legend><div class="medio" data-medio="contactoImagen"><span class="medio-vista"></span><div><strong>Imagen circular</strong><div class="admin-actions"><label class="btn-action btn-edit">Elegir imagen<input type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="btn-action btn-delete">Quitar</button></div></div></div><label>Título<input data-campo="contactoTitulo" maxlength="80"></label><label>Mensaje<textarea data-campo="contactoTexto" rows="5" maxlength="900"></textarea></label></fieldset>
+        <fieldset><legend>Redes: publicación destacada (opcional)</legend><label>Enlace de una publicación o reel de Instagram<input data-campo="instagramPost" maxlength="300"></label>
+            <p class="ayuda">Se muestra en grande encima de tus últimas publicaciones, que se actualizan solas.</p></fieldset>
+        <p class="login-error" id="errorPagina" role="alert"></p>
+        <div class="guardar"><button type="submit" class="btn-add">Guardar cambios</button></div>
+    </form>
 </div>
 
 <dialog class="modal-content" id="modalProducto">
@@ -294,6 +325,6 @@
 </dialog>
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-<script src="admin.js"></script>
+<script src="admin.js?v=2"></script>
 </body>
 </html>
