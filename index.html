@@ -1,13 +1,12 @@
 <!DOCTYPE html>
-
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://raw.githubusercontent.com data:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
     <title>TEMIRA | Panel de Administración</title>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -183,474 +182,118 @@
         .stat-number { font-size: 1.5rem; }
         .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; }
     }
-</style>
 
+    [hidden] { display: none !important; }
+    .btn-link { background: none !important; color: var(--muted) !important; letter-spacing: 0 !important; margin-top: 10px; text-decoration: underline; }
+    .login-box .pasos { text-align: left; line-height: 1.7; color: var(--dark-mid); }
+    .login-box a { color: var(--pink-600); }
+    .titulo { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .titulo h2 { margin: 0 !important; }
+    .buscador { width: 100%; padding: 12px 18px; margin-bottom: 20px; border: 1px solid var(--border); border-radius: var(--radius-pill); font: inherit; font-size: 0.85rem; }
+    dialog { margin: auto; border: none; color: var(--dark); max-height: 92vh; overflow: auto; }
+    dialog::backdrop { background: rgba(61,34,51,0.5); backdrop-filter: blur(5px); }
+    dialog label { display: block; font-size: 0.75rem; color: var(--dark-soft); }
+    dialog label input, dialog label select, dialog label textarea { margin-top: 5px; color: var(--dark); }
+    dialog textarea { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; resize: vertical; }
+    .btn-popular { background: #fef3c7; color: #92400e; }
+    .status-popular { background: #fef3c7; color: #92400e; }
+    .vacio { color: var(--muted); text-align: center; padding: 40px; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--pink-600); outline-offset: 2px; }
+    .aviso { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--dark); color: white; padding: 14px 24px; border-radius: var(--radius); font-size: 0.8rem; max-width: 90%; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 2000; }
+    .aviso.visible { opacity: 1; } .aviso.error { background: #b91c1c; }
+</style>
 </head>
 <body>
 
 <div class="login-screen" id="loginScreen">
-    <div class="login-box">
+    <form class="login-box" id="formEntrar" hidden>
         <h1>TEMIRA</h1>
         <p>Panel de Administración Privado</p>
-        <input type="email" id="emailInput" placeholder="Tu correo de admin">
-        <input type="password" id="passInput" placeholder="Tu contraseña">
-        <button onclick="loginAdmin()">Ingresar al Panel</button>
-        <p class="login-error" id="loginError">Correo o contraseña incorrectos.</p>
-    </div>
+        <input type="password" id="passInput" placeholder="Tu contraseña" autocomplete="current-password" required>
+        <button type="submit">Ingresar al Panel</button>
+        <p class="login-error" id="errorEntrar" role="alert"></p>
+        <button type="button" class="btn-link" id="btnOlvide">Olvidé mi contraseña</button>
+    </form>
+
+    <form class="login-box" id="formActivar" hidden>
+        <h1>TEMIRA</h1>
+        <p>Activa el panel en este dispositivo (solo una vez)</p>
+        <p class="pasos">1. <a id="linkLlave" target="_blank" rel="noopener noreferrer">Abre GitHub</a>, elige <b>Only select repositories → temira</b>, pulsa <b>Generate token</b> y copia la llave.<br>2. Pégala aquí y crea tu contraseña.</p>
+        <input type="password" id="llaveInput" placeholder="Llave (github_pat_...)" autocomplete="off" required>
+        <input type="password" id="nuevaPass" placeholder="Crea una contraseña (mínimo 10)" minlength="10" autocomplete="new-password" required>
+        <input type="password" id="nuevaPass2" placeholder="Repite la contraseña" minlength="10" autocomplete="new-password" required>
+        <button type="submit">Activar panel</button>
+        <p class="login-error" id="errorActivar" role="alert"></p>
+    </form>
 </div>
 
 <div class="dashboard" id="dashboard">
     <div class="dash-header">
         <h1>ADMIN TEMIRA</h1>
-        <button class="btn-logout" onclick="logoutAdmin()">Cerrar Sesión</button>
-    </div>
-
-    <!-- ============ TARJETAS DE ESTADÍSTICAS ============ -->
-    <div class="dashboard-stats" id="dashboardStats">
-        <div class="stat-card">
-            <div class="stat-icon products">📦</div>
-            <div class="stat-number" id="statTotal">0</div>
-            <div class="stat-label">Total Productos</div>
-        </div>
-        <div class="stat-card stat-warn">
-            <div class="stat-icon outofstock">🚫</div>
-            <div class="stat-number" id="statAgotados">0</div>
-            <div class="stat-label">Agotados</div>
-        </div>
-        <div class="stat-card stat-accent">
-            <div class="stat-icon offer">🏷️</div>
-            <div class="stat-number" id="statOferta">0</div>
-            <div class="stat-label">En Oferta</div>
-        </div>
-        <div class="stat-card stat-warn">
-            <div class="stat-icon discount">💰</div>
-            <div class="stat-number" id="statRebaja">0</div>
-            <div class="stat-label">Rebajados</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon reviews">💬</div>
-            <div class="stat-number" id="statResenas">0</div>
-            <div class="stat-label">Total Reseñas</div>
-        </div>
-        <div class="stat-card stat-gold">
-            <div class="stat-icon stars">⭐</div>
-            <div class="stat-number" id="statPromedio">0.0</div>
-            <div class="stat-label">Promedio Estrellas</div>
+        <div class="admin-actions">
+            <button class="btn-logout" id="btnRespaldo">Descargar respaldo</button>
+            <button class="btn-logout" id="btnSalir">Cerrar Sesión</button>
         </div>
     </div>
-    <!-- ============ FIN TARJETAS DE ESTADÍSTICAS ============ -->
 
-    <!-- Menú de navegación -->
+    <div class="dashboard-stats">
+        <div class="stat-card"><div class="stat-icon products">📦</div><div class="stat-number" id="statTotal">0</div><div class="stat-label">Total Productos</div></div>
+        <div class="stat-card stat-warn"><div class="stat-icon outofstock">🚫</div><div class="stat-number" id="statAgotados">0</div><div class="stat-label">Agotados</div></div>
+        <div class="stat-card stat-accent"><div class="stat-icon offer">🏷️</div><div class="stat-number" id="statOferta">0</div><div class="stat-label">En Oferta</div></div>
+        <div class="stat-card stat-warn"><div class="stat-icon discount">💰</div><div class="stat-number" id="statRebaja">0</div><div class="stat-label">Rebajados</div></div>
+        <div class="stat-card"><div class="stat-icon reviews">💬</div><div class="stat-number" id="statResenas">0</div><div class="stat-label">Total Reseñas</div></div>
+        <div class="stat-card stat-gold"><div class="stat-icon stars">⭐</div><div class="stat-number" id="statPromedio">0.0</div><div class="stat-label">Promedio Estrellas</div></div>
+    </div>
+
     <div class="admin-nav">
-        <button class="active" onclick="scrollToSection('productos')">📦 Productos</button>
-        <button onclick="scrollToSection('resenas')">⭐ Reseñas</button>
+        <button class="active" id="navProductos">📦 Productos</button>
+        <button id="navResenas">⭐ Reseñas</button>
     </div>
 
-    <!-- SECCIÓN PRODUCTOS -->
-    <div id="seccion-productos">
-        <div class="form-section">
-            <h2>Agregar Nuevo Producto</h2>
-            <div class="form-grid">
-                <input type="text" id="newId" placeholder="ID del producto (ej: p27)" required>
-                <input type="text" id="newNombre" placeholder="Nombre del producto" required>
-                <input type="text" id="newDesc" placeholder="Descripción breve">
-                <input type="text" id="newPrecio" placeholder="Ej: Q150.00 (o dejar vacío)">
-                <select id="newCategoria">
-                    <option value="aretes">Aretes</option>
-                    <option value="dijes">Dijes</option>
-                    <option value="cadenas">Cadenas</option>
-                    <option value="anillos">Anillos</option>
-                    <option value="pulceras">Pulseras</option>
-                    <option value="juegos">Juegos</option>
-                </select>
-                <input type="text" id="newOferta" placeholder="Texto oferta (Ej: 30% OFF)">
-                <input type="text" id="newRebaja" placeholder="Precio rebajado (Ej: Q99.00)">
-                <input type="text" id="newImagen" placeholder="Link público de la imagen" required>
-            </div>
-            <p class="imagen-help">
-                📸 Sube tu imagen a un servicio como <a href="https://imagekit.io/dashboard/media-library" target="_blank">imagekit.io</a> y pega el enlace directo.
-            </p>
-            <button class="btn-add" id="btnAddProduct" onclick="addProduct()">
-                + Agregar Producto
-            </button>
-        </div>
-
-        <div class="product-list-section">
-            <h2>Productos Actuales</h2>
-            <div id="adminProductList"></div>
-        </div>
+    <div class="product-list-section" id="seccionProductos">
+        <div class="titulo"><h2>Productos</h2><button class="btn-add" id="btnNuevo">+ Agregar Producto</button></div>
+        <input type="search" class="buscador" id="buscar" placeholder="Buscar producto..." aria-label="Buscar producto">
+        <div id="listaProductos"></div>
     </div>
 
-    <!-- SECCIÓN RESEÑAS -->
-    <div id="seccion-resenas" style="margin-top: 50px;">
-        <div class="review-list-section">
-            <h2>Reseñas de Clientes</h2>
-            <div id="adminReviewList"></div>
-        </div>
+    <div class="review-list-section" id="seccionResenas" hidden>
+        <div class="titulo"><h2>Reseñas de Clientes</h2><button class="btn-add" id="btnNuevaResena">+ Agregar Reseña</button></div>
+        <div id="listaResenas"></div>
     </div>
 </div>
 
-<!-- MODAL EDITAR PRODUCTO -->
-<div class="modal-edit" id="editModal">
-    <div class="modal-content">
-        <h3>Editar Producto</h3>
-        <input type="hidden" id="editId">
-        <input type="text" id="editNombre" placeholder="Nombre">
-        <input type="text" id="editDesc" placeholder="Descripción">
-        <input type="text" id="editPrecio" placeholder="Precio (Ej: Q150.00)">
-        <input type="text" id="editOferta" placeholder="Texto Oferta (vacío si no tiene)">
-        <input type="text" id="editRebaja" placeholder="Precio Rebajado (vacío si no tiene)">
-        <input type="text" id="editImagen" placeholder="Link de la imagen">
-        <select id="editCategoria">
-            <option value="aretes">Aretes</option>
-            <option value="dijes">Dijes</option>
-            <option value="cadenas">Cadenas</option>
-            <option value="anillos">Anillos</option>
-            <option value="pulceras">Pulseras</option>
-            <option value="juegos">Juegos</option>
-        </select>
-        <div class="modal-buttons">
-            <button class="btn-cancel" onclick="closeEditModal()">Cancelar</button>
-            <button class="btn-save" onclick="saveEdit()">Guardar Cambios</button>
-        </div>
-    </div>
-</div>
+<dialog class="modal-content" id="modalProducto">
+    <form id="formProducto">
+        <h3 id="tituloProducto">Producto</h3>
+        <label>Nombre<input id="pNombre" maxlength="120" required></label>
+        <label>Descripción<input id="pDescripcion" maxlength="500"></label>
+        <label>Precio (vacío = Consultar)<input id="pPrecio" placeholder="Q150.00" maxlength="20"></label>
+        <label>Precio rebajado (opcional)<input id="pRebaja" placeholder="Q99.00" maxlength="20"></label>
+        <label>Texto de oferta (opcional)<input id="pOferta" placeholder="30% OFF" maxlength="60"></label>
+        <label>Categoría<select id="pCategoria">
+            <option value="aretes">Aretes</option><option value="dijes">Dijes</option><option value="cadenas">Cadenas</option>
+            <option value="anillos">Anillos</option><option value="pulceras">Pulseras</option><option value="juegos">Juegos</option>
+        </select></label>
+        <label>Foto <span id="notaFoto"></span><input type="file" id="pFoto" accept="image/jpeg,image/png,image/webp"></label>
+        <p class="login-error" id="errorProducto" role="alert"></p>
+        <div class="modal-buttons"><button type="button" class="btn-cancel" data-cerrar>Cancelar</button><button type="submit" class="btn-save">Guardar</button></div>
+    </form>
+</dialog>
 
-<script>
-    const firebaseConfig = {
-        apiKey: "AIzaSyD9tCLAH5bh_7u0UNEvX37ECpWm_NJo6Wk",
-        authDomain: "temirajoyeria.firebaseapp.com",
-        databaseURL: "https://temirajoyeria-default-rtdb.firebaseio.com",
-        projectId: "temirajoyeria",
-        messagingSenderId: "873760773069",
-        appId: "1:873760773069:web:a11710639eb16ec163ea84"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.database();
+<dialog class="modal-content" id="modalResena">
+    <form id="formResena">
+        <h3>Agregar Reseña</h3>
+        <label>Pega aquí el mensaje de WhatsApp (llena lo demás solo)<textarea id="rPegar" rows="4"></textarea></label>
+        <label>Nombre<input id="rNombre" maxlength="50" required></label>
+        <label>Estrellas<select id="rEstrellas"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+        <label>Reseña<textarea id="rTexto" rows="3" maxlength="300" required></textarea></label>
+        <p class="login-error" id="errorResena" role="alert"></p>
+        <div class="modal-buttons"><button type="button" class="btn-cancel" data-cerrar>Cancelar</button><button type="submit" class="btn-save">Publicar</button></div>
+    </form>
+</dialog>
 
-    function loginAdmin() {
-        const email = document.getElementById('emailInput').value;
-        const pass = document.getElementById('passInput').value;
-        auth.signInWithEmailAndPassword(email, pass)
-            .then(() => { document.getElementById('loginError').style.display = 'none'; })
-            .catch((error) => { document.getElementById('loginError').style.display = 'block'; });
-    }
-
-    auth.onAuthStateChanged(user => {
-        if (user) {
-            document.getElementById('loginScreen').style.display = 'none';
-            document.getElementById('dashboard').classList.add('active');
-            loadProducts();
-            loadReviews();
-        } else {
-            document.getElementById('loginScreen').style.display = 'flex';
-            document.getElementById('dashboard').classList.remove('active');
-        }
-    });
-
-    function logoutAdmin() { auth.signOut(); }
-
-    // Navegación suave
-    function scrollToSection(section) {
-        if (section === 'productos') {
-            document.getElementById('seccion-productos').scrollIntoView({ behavior: 'smooth' });
-            setActiveNavButton(0);
-        } else if (section === 'resenas') {
-            document.getElementById('seccion-resenas').scrollIntoView({ behavior: 'smooth' });
-            setActiveNavButton(1);
-        }
-    }
-
-    function setActiveNavButton(index) {
-        const buttons = document.querySelectorAll('.admin-nav button');
-        buttons.forEach((btn, i) => {
-            btn.classList.toggle('active', i === index);
-        });
-    }
-
-    // ============ ESTADÍSTICAS DEL DASHBOARD ============
-    let productosData = null;
-    let resenasData = null;
-
-    function loadDashboardStats() {
-        if (productosData === null || resenasData === null) return;
-
-        const productos = productosData;
-        const resenas = resenasData;
-
-        const totalProductos = productos ? Object.keys(productos).length : 0;
-
-        let agotados = 0;
-        let enOferta = 0;
-        let rebajados = 0;
-        if (productos) {
-            Object.values(productos).forEach(p => {
-                if (p.agotado === true) agotados++;
-                if (p.oferta && typeof p.oferta === 'string' && p.oferta.trim() !== '') enOferta++;
-                if (p.rebaja && typeof p.rebaja === 'string' && p.rebaja.trim() !== '') rebajados++;
-            });
-        }
-
-        const totalResenas = resenas ? Object.keys(resenas).length : 0;
-
-        let promedioEstrellas = 0;
-        if (resenas && totalResenas > 0) {
-            let sumaEstrellas = 0;
-            Object.values(resenas).forEach(r => {
-                sumaEstrellas += (typeof r.estrellas === 'number') ? r.estrellas : 0;
-            });
-            promedioEstrellas = (sumaEstrellas / totalResenas).toFixed(1);
-        }
-
-        animateCounter('statTotal', totalProductos);
-        animateCounter('statAgotados', agotados);
-        animateCounter('statOferta', enOferta);
-        animateCounter('statRebaja', rebajados);
-        animateCounter('statResenas', totalResenas);
-        animateCounterFloat('statPromedio', parseFloat(promedioEstrellas));
-    }
-
-    function animateCounter(elementId, target) {
-        const el = document.getElementById(elementId);
-        const current = parseInt(el.textContent) || 0;
-        if (current === target) return;
-        const duration = 600;
-        const startTime = performance.now();
-        function step(timestamp) {
-            const elapsed = timestamp - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            const value = Math.round(current + (target - current) * eased);
-            el.textContent = value;
-            if (progress < 1) requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-    }
-
-    function animateCounterFloat(elementId, target) {
-        const el = document.getElementById(elementId);
-        const current = parseFloat(el.textContent) || 0;
-        if (Math.abs(current - target) < 0.05) { el.textContent = target.toFixed(1); return; }
-        const duration = 600;
-        const startTime = performance.now();
-        function step(timestamp) {
-            const elapsed = timestamp - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            const value = current + (target - current) * eased;
-            el.textContent = value.toFixed(1);
-            if (progress < 1) requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-    }
-
-    // ============ FIN ESTADÍSTICAS ============
-
-    // ============ PRODUCTOS ============
-    function loadProducts() {
-        db.ref('tienda').on('value', snapshot => {
-            const list = document.getElementById('adminProductList');
-            list.innerHTML = '';
-            const data = snapshot.val();
-            productosData = data;
-
-            if (!data) {
-                list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px;">No hay productos aún.</p>';
-                loadDashboardStats();
-                return;
-            }
-
-            Object.keys(data).forEach(id => {
-                const p = data[id];
-
-                let statusHtml = '';
-                if (p.agotado) statusHtml += '<span class="status-badge status-agotado">AGOTADO</span> ';
-                if (p.oferta && p.oferta.trim() !== '') statusHtml += '<span class="status-badge status-oferta">OFERTA</span> ';
-                if (p.rebaja && p.rebaja.trim() !== '') statusHtml += '<span class="status-badge status-rebaja">REBAJA: ' + p.rebaja + '</span> ';
-                if (p.nuevo) statusHtml += '<span class="status-badge status-nuevo">NUEVO</span> ';
-
-                list.innerHTML += `
-                    <div class="product-card-admin">
-                        <img src="${p.imagen}" class="admin-img" alt="${p.nombre}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22><rect fill=%22%23fde4ec%22 width=%2280%22 height=%2280%22/><text x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23a07d94%22 font-size=%2210%22>Sin img</text></svg>'">
-                        <div class="admin-info">
-                            <h3>${p.nombre} <small style="color:var(--muted)">(${id})</small></h3>
-                            <p>Categoría: ${p.categoria || 'Sin categoría'} | Precio: ${p.precio || 'Consultar'}</p>
-                            ${statusHtml}
-                        </div>
-                        <div class="admin-actions">
-                            <button class="btn-action btn-edit" onclick="openEditModal('${id}')">Editar</button>
-                            <button class="btn-action btn-toggle" onclick="toggleAgotado('${id}', ${p.agotado || false})">${p.agotado ? 'Activar' : 'Agotado'}</button>
-                            <button class="btn-action btn-offer" onclick="toggleOferta('${id}')">${p.oferta ? 'Quitar Oferta' : 'Oferta'}</button>
-                            <button class="btn-action btn-rebaja" onclick="toggleRebaja('${id}')">${p.rebaja ? 'Quitar Rebaja' : 'Rebaja'}</button>
-                            <button class="btn-action btn-nuevo" onclick="toggleNuevo('${id}', ${p.nuevo || false})">${p.nuevo ? 'Quitar Nuevo' : 'Nuevo'}</button>
-                            <button class="btn-action btn-delete" onclick="deleteProduct('${id}')">Eliminar</button>
-                        </div>
-                    </div>
-                `;
-            });
-
-            loadDashboardStats();
-        });
-    }
-
-    async function addProduct() {
-        const id = document.getElementById('newId').value.trim();
-        const nombre = document.getElementById('newNombre').value.trim();
-        const imagen = document.getElementById('newImagen').value.trim();
-
-        if (!id) { alert("Escribe un ID (ej: p27)"); return; }
-        if (!nombre) { alert("Escribe el nombre del producto"); return; }
-        if (!imagen) { alert("Pega el link de la imagen"); return; }
-
-        const snap = await db.ref('tienda/' + id).once('value');
-        if (snap.exists()) {
-            if (!confirm("El ID '" + id + "' ya existe. ¿Deseas sobrescribirlo?")) return;
-        }
-
-        await db.ref('tienda/' + id).set({
-            categoria: document.getElementById('newCategoria').value,
-            nombre: nombre,
-            descripcion: document.getElementById('newDesc').value.trim(),
-            precio: document.getElementById('newPrecio').value.trim(),
-            imagen: imagen,
-            mensaje: nombre,
-            oferta: document.getElementById('newOferta').value.trim(),
-            rebaja: document.getElementById('newRebaja').value.trim(),
-            agotado: false,
-            nuevo: true
-        });
-
-        alert("¡Producto agregado exitosamente!");
-        document.getElementById('newId').value = '';
-        document.getElementById('newNombre').value = '';
-        document.getElementById('newDesc').value = '';
-        document.getElementById('newPrecio').value = '';
-        document.getElementById('newOferta').value = '';
-        document.getElementById('newRebaja').value = '';
-        document.getElementById('newImagen').value = '';
-    }
-
-    function toggleAgotado(id, currentState) { db.ref('tienda/' + id + '/agotado').set(!currentState); }
-
-    function toggleOferta(id) {
-        db.ref('tienda/' + id + '/oferta').once('value').then(snap => {
-            if (snap.val()) { db.ref('tienda/' + id + '/oferta').remove(); }
-            else {
-                const text = prompt("Escribe el texto de la oferta:");
-                if (text && text.trim() !== '') db.ref('tienda/' + id + '/oferta').set(text.trim());
-            }
-        });
-    }
-
-    function toggleRebaja(id) {
-        db.ref('tienda/' + id + '/rebaja').once('value').then(snap => {
-            if (snap.val()) { db.ref('tienda/' + id + '/rebaja').remove(); }
-            else {
-                const text = prompt("Escribe el precio rebajado (ej: Q99.00):");
-                if (text && text.trim() !== '') db.ref('tienda/' + id + '/rebaja').set(text.trim());
-            }
-        });
-    }
-
-    function toggleNuevo(id, currentState) { db.ref('tienda/' + id + '/nuevo').set(!currentState); }
-
-    function deleteProduct(id) {
-        if (confirm("¿Eliminar el producto '" + id + "' permanentemente?")) {
-            db.ref('tienda/' + id).remove();
-        }
-    }
-
-    function openEditModal(id) {
-        db.ref('tienda/' + id).once('value').then(snap => {
-            const p = snap.val();
-            document.getElementById('editId').value = id;
-            document.getElementById('editNombre').value = p.nombre || '';
-            document.getElementById('editDesc').value = p.descripcion || '';
-            document.getElementById('editPrecio').value = p.precio || '';
-            document.getElementById('editOferta').value = p.oferta || '';
-            document.getElementById('editRebaja').value = p.rebaja || '';
-            document.getElementById('editImagen').value = p.imagen || '';
-            document.getElementById('editCategoria').value = p.categoria || 'aretes';
-            document.getElementById('editModal').classList.add('active');
-        });
-    }
-
-    function closeEditModal() { document.getElementById('editModal').classList.remove('active'); }
-
-    function saveEdit() {
-        const id = document.getElementById('editId').value;
-        const nombre = document.getElementById('editNombre').value.trim();
-        if (!nombre) { alert("El nombre es obligatorio"); return; }
-
-        db.ref('tienda/' + id + '/nuevo').once('value').then(snap => {
-            db.ref('tienda/' + id).update({
-                nombre: nombre,
-                descripcion: document.getElementById('editDesc').value.trim(),
-                precio: document.getElementById('editPrecio').value.trim(),
-                oferta: document.getElementById('editOferta').value.trim(),
-                rebaja: document.getElementById('editRebaja').value.trim(),
-                imagen: document.getElementById('editImagen').value.trim(),
-                categoria: document.getElementById('editCategoria').value,
-                mensaje: nombre,
-                nuevo: snap.val() === true
-            }).then(() => {
-                closeEditModal();
-                alert("Producto actualizado correctamente");
-            });
-        });
-    }
-
-    // ============ RESEÑAS ============
-    function loadReviews() {
-        db.ref('resenas').on('value', snapshot => {
-            const container = document.getElementById('adminReviewList');
-            container.innerHTML = '';
-            const data = snapshot.val();
-            resenasData = data;
-
-            if (!data) {
-                container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px;">No hay reseñas aún.</p>';
-                loadDashboardStats();
-                return;
-            }
-
-            const arr = Object.entries(data).reverse();
-            arr.forEach(([key, review]) => {
-                const date = review.fecha ? new Date(review.fecha).toLocaleDateString('es-GT', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Sin fecha';
-                const stars = '★'.repeat(review.estrellas || 5) + '☆'.repeat(5 - (review.estrellas || 5));
-                container.innerHTML += `
-                    <div class="review-card">
-                        <div class="review-info">
-                            <h3>${escapeHtml(review.nombre || 'Anónimo')}</h3>
-                            <div class="review-stars">${stars}</div>
-                            <p class="review-text">"${escapeHtml(review.texto || '')}"</p>
-                            <div class="review-date">${date}</div>
-                        </div>
-                        <div class="admin-actions">
-                            <button class="btn-action btn-delete-review" onclick="deleteReview('${key}')">Eliminar</button>
-                        </div>
-                    </div>
-                `;
-            });
-
-            loadDashboardStats();
-        });
-    }
-
-    function deleteReview(key) {
-        if (confirm("¿Eliminar esta reseña permanentemente?")) {
-            db.ref('resenas/' + key).remove()
-                .then(() => alert("Reseña eliminada"))
-                .catch(err => alert("Error: " + err.message));
-        }
-    }
-
-    function escapeHtml(str) {
-        if (!str) return '';
-        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-</script>
-
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<script src="admin.js"></script>
 </body>
 </html>
