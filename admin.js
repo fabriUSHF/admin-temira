@@ -111,10 +111,20 @@ async function revisarVideo(archivo) {
     } catch { throw new Error('El navegador no puede reproducir ese video. Expórtalo como MP4 (H.264).'); }
     finally { v.removeAttribute('src'); URL.revokeObjectURL(url); }
 }
+const tipoMedio = campo => campo === 'video' ? 'video' : campo.startsWith('musica') ? 'musica' : 'imagen';
+async function revisarMusica(archivo) {
+    if (!/\.mp3$/i.test(archivo.name)) throw new Error('La música debe ser un archivo MP3.');
+    if (archivo.size > 15 * 1048576) throw new Error('La canción pesa ' + Math.round(archivo.size / 1048576) + ' MB. El máximo es 15 MB.');
+    const a = new Audio(), url = URL.createObjectURL(archivo);
+    try { await new Promise((ok, mal) => { a.onloadedmetadata = ok; a.onerror = mal; setTimeout(mal, 15000); a.preload = 'metadata'; a.src = url; }); }
+    catch { throw new Error('No se pudo leer esa canción. Prueba con otro MP3.'); }
+    finally { URL.revokeObjectURL(url); }
+}
 async function subirVideo(archivo) {
-    const content = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => mal(new Error('No se pudo leer el video.')); r.readAsDataURL(archivo); });
-    const ruta = 'video/' + crypto.randomUUID() + (archivo.type === 'video/webm' ? '.webm' : '.mp4');
-    await github(ruta, { method: 'PUT', body: JSON.stringify({ message: 'Agregar video', content, branch: RAMA }) });
+    const content = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => mal(new Error('No se pudo leer el archivo.')); r.readAsDataURL(archivo); });
+    const musica = /\.mp3$/i.test(archivo.name);
+    const ruta = (musica ? 'audio/' : 'video/') + crypto.randomUUID() + (musica ? '.mp3' : archivo.type === 'video/webm' ? '.webm' : '.mp4');
+    await github(ruta, { method: 'PUT', body: JSON.stringify({ message: musica ? 'Agregar música' : 'Agregar video', content, branch: RAMA }) });
     return ruta;
 }
 
@@ -316,6 +326,7 @@ function vista(caja, valor) {
     if (caja._url) { URL.revokeObjectURL(caja._url); caja._url = null; }
     caja.querySelector('.btn-delete').hidden = !valor;
     if (!valor) return v.replaceChildren(caja.dataset.vacio || 'Vacío');
+    if (campo && tipoMedio(campo) === 'musica') return v.replaceChildren(typeof valor === 'string' ? 'MP3 publicado' : 'MP3 listo');
     if (campo === 'video' && typeof valor === 'string') return v.replaceChildren('Video publicado');
     const n = document.createElement(campo === 'video' ? 'video' : 'img');
     if (campo === 'video') n.muted = true; else n.alt = '';
@@ -333,8 +344,9 @@ document.querySelectorAll('[data-medio]').forEach(m => {
     input.addEventListener('change', async () => {
         const a = input.files[0]; input.value = '';
         if (!a) return;
-        try { if (campo === 'video') await revisarVideo(a); else (await createImageBitmap(a)).close(); }
-        catch (e) { return avisar(campo === 'video' ? e.message : 'No se pudo leer la imagen. Usa JPG, PNG o WebP.', true); }
+        const tipo = tipoMedio(campo);
+        try { if (tipo === 'video') await revisarVideo(a); else if (tipo === 'musica') await revisarMusica(a); else (await createImageBitmap(a)).close(); }
+        catch (e) { return avisar(tipo !== 'imagen' ? e.message : 'No se pudo leer la imagen. Usa JPG, PNG o WebP.', true); }
         medios[campo] = a; vista(m, a);
     });
     m.querySelector('.btn-delete').addEventListener('click', () => { medios[campo] = ''; vista(m, ''); });
@@ -343,8 +355,10 @@ alEnviar('formPagina', 'errorPagina', async () => {
     const antes = datos.contenido || {}, cambios = {};
     campos().forEach(i => { const v = i.value.trim(); if (v !== (antes[i.dataset.campo] || '')) cambios[i.dataset.campo] = v; });
     if (cambios.instagramPost && !/^https:\/\/(www\.)?instagram\.com\/([\w.]+\/)?(p|reel)\/[\w-]+/.test(cambios.instagramPost)) throw new Error('El enlace de Instagram debe ser de una publicación o reel, por ejemplo https://www.instagram.com/p/...');
+    for (const c of ['musicaNavidadYoutube', 'musicaYoutube'])
+        if (cambios[c] && !/^https?:\/\/((www|m|music)\.)?(youtu\.be\/|youtube\.com\/(watch\?([^#]*&)?v=|shorts\/|embed\/|live\/))[\w-]{11}(?![\w-])/.test(cambios[c])) throw new Error('El enlace de YouTube debe ser de un video, por ejemplo https://www.youtube.com/watch?v=...');
     for (const [campo, a] of Object.entries(medios)) {
-        if (a) { avisar('Subiendo ' + (campo === 'video' ? 'video' : 'imagen') + '...'); medios[campo] = cambios[campo] = typeof a === 'string' ? a : campo === 'video' ? await subirVideo(a) : await subirFoto(a, campo.startsWith('portada') ? 2000 : 1200); }
+        if (a) { const tipo = tipoMedio(campo); avisar('Subiendo ' + (tipo === 'musica' ? 'música' : tipo) + '...'); medios[campo] = cambios[campo] = typeof a === 'string' ? a : tipo !== 'imagen' ? await subirVideo(a) : await subirFoto(a, campo.startsWith('portada') ? 2000 : 1200); }
         else cambios[campo] = '';
     }
     if (!Object.keys(cambios).length) return avisar('No hay cambios que guardar.');
