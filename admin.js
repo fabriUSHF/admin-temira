@@ -355,7 +355,7 @@ alEnviar('formPagina', 'errorPagina', async () => {
     const antes = datos.contenido || {}, cambios = {};
     campos().forEach(i => { const v = i.value.trim(); if (v !== (antes[i.dataset.campo] || '')) cambios[i.dataset.campo] = v; });
     if (cambios.instagramPost && !/^https:\/\/(www\.)?instagram\.com\/([\w.]+\/)?(p|reel)\/[\w-]+/.test(cambios.instagramPost)) throw new Error('El enlace de Instagram debe ser de una publicación o reel, por ejemplo https://www.instagram.com/p/...');
-    for (const c of ['musicaNavidadYoutube', 'musicaYoutube'])
+    for (const c of ['musicaNavidadYoutube', 'musicaHalloweenYoutube', 'musicaValentinYoutube', 'musicaMadreYoutube', 'musicaYoutube'])
         if (cambios[c] && !/^https?:\/\/((www|m|music)\.)?(youtu\.be\/|youtube\.com\/(watch\?([^#]*&)?v=|shorts\/|embed\/|live\/))[\w-]{11}(?![\w-])/.test(cambios[c])) throw new Error('El enlace de YouTube debe ser de un video, por ejemplo https://www.youtube.com/watch?v=...');
     for (const [campo, a] of Object.entries(medios)) {
         if (a) { const tipo = tipoMedio(campo); avisar('Subiendo ' + (tipo === 'musica' ? 'música' : tipo) + '...'); medios[campo] = cambios[campo] = typeof a === 'string' ? a : tipo !== 'imagen' ? await subirVideo(a) : await subirFoto(a, campo.startsWith('portada') ? 2000 : 1200); }
