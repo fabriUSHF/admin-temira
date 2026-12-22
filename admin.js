@@ -205,7 +205,7 @@ function pintarProductos() {
     const lista = datos.productos.filter(p => (p.nombre + ' ' + (NOMBRES[p.categoria] || '')).toLowerCase().includes(q));
     $('listaProductos').replaceChildren(...lista.map(p => {
         const card = el('div', 'product-card-admin'), info = el('div', 'admin-info'), acc = el('div', 'admin-actions');
-        const img = el('img', 'admin-img'); img.src = RAW + p.imagen; img.alt = ''; img.loading = 'lazy';
+        const img = el('img', 'admin-img'); img.src = RAW + (p.imagen || p.imagen2); img.alt = ''; img.loading = 'lazy';
         info.append(el('h3', '', p.nombre), el('p', '', (NOMBRES[p.categoria] || p.categoria) + ' | ' + (p.precio || 'Consultar')));
         const marca = (si, clase, t) => si && info.append(el('span', 'status-badge status-' + clase, t), ' ');
         marca(p.agotado, 'agotado', 'Agotado'); marca(p.oferta, 'oferta', p.oferta); marca(p.rebaja, 'rebaja', 'Rebaja: ' + p.rebaja);
@@ -254,12 +254,24 @@ function precio(v) {
     if (!(n > 0)) throw new Error('El precio "' + v + '" no es válido. Ejemplo: Q150.00');
     return 'Q' + n.toFixed(2);
 }
+let fotos = {};   // campo -> ruta publicada, File nuevo o ''
+document.querySelectorAll('[data-foto]').forEach(c => {
+    const campo = c.dataset.foto, input = c.querySelector('input');
+    input.addEventListener('change', async () => {
+        const a = input.files[0]; input.value = '';
+        if (!a) return;
+        try { (await createImageBitmap(a)).close(); } catch { return errorFoto('No se pudo leer la imagen. Usa JPG, PNG o WebP.'); }
+        errorFoto(''); fotos[campo] = a; vista(c, a);
+    });
+    c.querySelector('.btn-delete').addEventListener('click', () => { fotos[campo] = ''; vista(c, ''); });
+});
+function errorFoto(t) { $('errorProducto').textContent = t; $('errorProducto').style.display = t ? 'block' : 'none'; }
 function abrirProducto(p) {
     editando = p ? p.id : null;
     $('formProducto').reset(); $('errorProducto').style.display = 'none';
     $('tituloProducto').textContent = p ? 'Editar Producto' : 'Agregar Producto';
-    $('notaFoto').textContent = p ? '(solo si quieres cambiarla)' : '';
-    $('pFoto').required = !p;
+    fotos = { imagen: (p && p.imagen) || '', imagen2: (p && p.imagen2) || '' };
+    document.querySelectorAll('[data-foto]').forEach(c => vista(c, fotos[c.dataset.foto]));
     if (p) for (const [i, c] of [['pNombre', 'nombre'], ['pDescripcion', 'descripcion'], ['pPrecio', 'precio'], ['pRebaja', 'rebaja'], ['pOferta', 'oferta'], ['pCategoria', 'categoria']]) $(i).value = p[c] || '';
     $('modalProducto').showModal();
 }
@@ -267,8 +279,11 @@ alEnviar('formProducto', 'errorProducto', async () => {
     const id = editando, nombre = $('pNombre').value.trim();
     if (!nombre) throw new Error('Escribe el nombre del producto.');
     const campos = { nombre, mensaje: nombre, descripcion: $('pDescripcion').value.trim(), precio: precio($('pPrecio').value), rebaja: precio($('pRebaja').value), oferta: $('pOferta').value.trim(), categoria: $('pCategoria').value };
-    const foto = $('pFoto').files[0];
-    if (foto) campos.imagen = await subirFoto(foto);
+    if (!fotos.imagen && !fotos.imagen2) throw new Error('Elige al menos una imagen.');
+    for (const c of ['imagen', 'imagen2']) {
+        if (typeof fotos[c] !== 'string') fotos[c] = await subirFoto(fotos[c]);
+        campos[c] = fotos[c];
+    }
     await cambiar((id ? 'Actualizar ' : 'Agregar ') + nombre, d => {
         if (id) return Object.assign(buscarProducto(d, id), campos);
         const nuevo = String(Math.max(0, ...d.productos.map(p => Number(p.id) || 0), Number(d.ultimoId) || 0) + 1);

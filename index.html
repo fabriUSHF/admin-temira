@@ -213,6 +213,7 @@
     .medio-vista img, .medio-vista video { width: 100%; height: 100%; object-fit: cover; }
     .medio input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; } .medio label { position: relative; } .medio label:focus-within { outline: 2px solid var(--pink-600); outline-offset: 2px; }
     .medios { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 20px; }
+    dialog .medio label { display: inline-block; font-size: 0.7rem; color: var(--pink-deep); }
     .ayuda { font-size: 0.78rem; line-height: 1.6; color: var(--dark-soft); margin-bottom: 16px; }
     .guardar { position: sticky; bottom: 0; padding: 14px 0; background: var(--bg); }
 </style>
@@ -310,7 +311,8 @@
             <option value="aretes">Aretes</option><option value="dijes">Dijes</option><option value="cadenas">Cadenas</option>
             <option value="anillos">Anillos</option><option value="pulceras">Pulseras</option><option value="juegos">Juegos</option>
         </select></label>
-        <label>Foto <span id="notaFoto"></span><input type="file" id="pFoto" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="medio" data-foto="imagen"><span class="medio-vista"></span><div><strong>Imagen principal</strong><div class="admin-actions"><label class="btn-action btn-edit">Elegir imagen<input type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="btn-action btn-delete">Quitar</button></div></div></div>
+        <div class="medio" data-foto="imagen2"><span class="medio-vista"></span><div><strong>Segunda imagen (al pasar el mouse o el dedo)</strong><div class="admin-actions"><label class="btn-action btn-edit">Elegir imagen<input type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="btn-action btn-delete">Quitar</button></div></div></div>
         <p class="login-error" id="errorProducto" role="alert"></p>
         <div class="modal-buttons"><button type="button" class="btn-cancel" data-cerrar>Cancelar</button><button type="submit" class="btn-save">Guardar</button></div>
     </form>
@@ -329,6 +331,6 @@
 </dialog>
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-<script src="admin.js?v=3"></script>
+<script src="admin.js?v=4"></script>
 </body>
 </html>
