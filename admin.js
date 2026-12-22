@@ -103,6 +103,8 @@ const MAX_VIDEO = 25 * 1024 * 1024;
 async function revisarVideo(archivo) {
     if (!['video/mp4', 'video/webm'].includes(archivo.type)) throw new Error('El video debe ser MP4 o WebM.');
     if (archivo.size > MAX_VIDEO) throw new Error('El video pesa ' + Math.round(archivo.size / 1048576) + ' MB. El máximo es 25 MB.');
+    const bytes = new TextDecoder('latin1').decode(await archivo.arrayBuffer());
+    if (archivo.type === 'video/mp4' && /av01|hvc1|hev1/.test(bytes) && !bytes.includes('avc1')) throw new Error('Ese video usa un formato que muchos celulares no reproducen. Expórtalo como MP4 H.264.');
     const v = document.createElement('video'), url = URL.createObjectURL(archivo);
     try {
         await new Promise((ok, mal) => { v.onloadedmetadata = () => v.videoWidth ? ok() : mal(); v.onerror = mal; setTimeout(mal, 15000); v.preload = 'metadata'; v.src = url; });
@@ -298,7 +300,7 @@ function vista(caja, valor) {
     const v = caja.querySelector('.medio-vista'), campo = caja.dataset.medio;
     if (caja._url) { URL.revokeObjectURL(caja._url); caja._url = null; }
     caja.querySelector('.btn-delete').hidden = !valor;
-    if (!valor) return v.replaceChildren('Vacío');
+    if (!valor) return v.replaceChildren(caja.dataset.vacio || 'Vacío');
     if (campo === 'video' && typeof valor === 'string') return v.replaceChildren('Video publicado');
     const n = document.createElement(campo === 'video' ? 'video' : 'img');
     if (campo === 'video') n.muted = true; else n.alt = '';
